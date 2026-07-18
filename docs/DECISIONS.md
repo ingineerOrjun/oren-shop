@@ -11,3 +11,5 @@ Chronological one-line record of significant decisions. Deep ones link to an ADR
 | 2026-07-18 | Search: **Postgres FTS** first, Meilisearch later | [ADR-0005](ADR/0005-postgres-fts-first.md) |
 | 2026-07-18 | Package manager **pnpm**; native builds via `allowBuilds:` map | pnpm 11 config change |
 | 2026-07-18 | **Money as integers (paisa)**, **variant-level inventory + movement ledger** | Database principles |
+| 2026-07-18 | RBAC via **Role + Permission tables**; **attribute-based variants**; **tax fields present, 0% until VAT** | Data model v1 forks |
+| 2026-07-18 | **Prisma 7 + pg driver adapter** (`@prisma/adapter-pg`); runtime connection string | Prisma 7 default; edge-ready |

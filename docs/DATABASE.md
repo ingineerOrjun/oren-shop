@@ -11,7 +11,19 @@
 - **Marketplace-ready:** sellable/orderable entities carry `vendorId` (see [ADR-0003](ADR/0003-marketplace-ready-schema.md)).
 - **Stable identifiers:** internal `cuid`/`uuid` PKs; separate human-facing slugs/order numbers.
 
-## Entity map (v1 — to be finalized in M0-T4)
+## Status
+Schema **implemented and validated** in `prisma/schema.prisma` (25 models). Prisma 7 with the **pg driver adapter** (`@prisma/adapter-pg`); connection string injected at runtime (see `src/server/db.ts`). Initial migration runs against a live Postgres (see Local setup below).
+
+## Local setup
+```bash
+pnpm db:up                     # start Postgres via docker-compose (host port 5544)
+pnpm db:migrate --name init    # create + apply the initial migration
+pnpm db:seed                   # roles, permissions, admin, house vendor, categories
+pnpm db:studio                 # browse data
+```
+Prefer your own Postgres? Point `DATABASE_URL` in `.env` at it and skip `db:up`.
+
+## Entity map (v1 — implemented)
 - **Identity/tenancy:** `User`, `Role`/`Permission`, `Vendor`, `VendorPayout`, `Address`
 - **Catalog:** `Category` (self-referential), `Brand`, `Product`, `ProductVariant`, `ProductImage`
 - **Inventory:** `InventoryMovement` (ledger)

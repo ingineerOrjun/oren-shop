@@ -10,3 +10,5 @@ Every deliberate shortcut is recorded here so debt stays visible. Priority: P1 (
 | TD-004 | `sharp` not yet a direct dependency | Belongs with product images | Prod image optimization not wired | Add `sharp` + config in M1 (catalog) | P2 | Planned (M1) |
 | TD-005 | No env validation (`src/lib/env.ts`) | Pending data-model task | Misconfig fails at runtime, not boot | zod-validated env module | P1 | Planned (M0-T7) |
 | TD-006 | No error monitoring (Sentry) | Pre-product | Blind to prod errors | Wire Sentry | P2 | Planned (M0-T9) |
+| TD-007 | `User` model not yet reconciled with Better Auth's expected tables | Auth integration is M3 | Auth wiring may need field/table alignment | Map Better Auth to existing `User`, add session/account tables | P2 | Planned (M3) |
+| TD-008 | `db.ts` reads `DATABASE_URL` with an ad-hoc guard | Env module is M0-T7 | Config errors surface late | Centralize via zod-validated `src/lib/env.ts` | P1 | Planned (M0-T7) |

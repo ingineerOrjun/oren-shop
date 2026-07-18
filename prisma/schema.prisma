@@ -1,0 +1,612 @@
+// Oren Shop — data model v1
+// Principles: integer money (paisa), variant-level inventory + append-only ledger,
+// attribute-based variants, soft deletes where history matters, audit timestamps,
+// marketplace-ready (vendorId on sellable/orderable entities). See docs/DATABASE.md + docs/ADR.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING // created, awaiting confirmation/payment
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  COD
+  KHALTI
+  ESEWA // future
+  PAYPAL // future
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum ShipmentStatus {
+  PENDING
+  PACKED
+  SHIPPED
+  IN_TRANSIT
+  DELIVERED
+  RETURNED
+  CANCELLED
+}
+
+// Reason codes for the inventory ledger. Stock only ever changes via a movement.
+enum InventoryReason {
+  PURCHASE // stock received
+  SALE // sold/fulfilled
+  RETURN // customer return restocked
+  ADJUSTMENT // manual correction (count, loss)
+  RESERVATION // held for an in-progress checkout
+  RELEASE // reservation released (cart abandoned / order cancelled)
+  DAMAGE // written off
+}
+
+enum CouponType {
+  PERCENT // value = basis points (e.g. 1000 = 10%)
+  FIXED // value = paisa off
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum VendorStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum PayoutStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Identity, RBAC, tenancy
+// NOTE: Better Auth (M3) will own credentials/sessions. This User is the domain
+// record it maps onto; auth-specific tables land with that integration (TD tracked).
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  phone         String?   @unique
+  name          String?
+  avatarUrl     String?
+  isActive      Boolean   @default(true)
+  deletedAt     DateTime? // soft delete (deactivation)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  roles     UserRole[]
+  addresses Address[]
+  carts     Cart[]
+  orders    Order[]
+  reviews   Review[]
+  wishlist  WishlistItem[]
+  auditLogs AuditLog[]
+
+  @@index([deletedAt])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  key         String   @unique // e.g. "admin", "customer", "staff"
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  key         String   @unique // e.g. "product:create", "order:refund"
+  description String?
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+// Nepal-native address model (province/district/municipality/ward), not state/zip.
+model Address {
+  id           String   @id @default(cuid())
+  userId       String
+  fullName     String
+  phone        String
+  province     String
+  district     String
+  municipality String
+  ward         String?
+  street       String?
+  landmark     String?
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Single "house" vendor at launch; schema supports many (ADR-0003).
+model Vendor {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  name          String
+  status        VendorStatus @default(ACTIVE)
+  commissionBps Int          @default(0) // marketplace commission, basis points
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  deletedAt     DateTime?
+
+  products   Product[]
+  variants   ProductVariant[]
+  orderItems OrderItem[]
+  orders     Order[]
+  payouts    VendorPayout[]
+}
+
+model VendorPayout {
+  id            String       @id @default(cuid())
+  vendorId      String
+  amountInPaisa Int
+  currency      String       @default("NPR")
+  status        PayoutStatus @default(PENDING)
+  periodStart   DateTime
+  periodEnd     DateTime
+  paidAt        DateTime?
+  createdAt     DateTime     @default(now())
+
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+
+  @@index([vendorId, status])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Catalog
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  parentId    String?
+  position    Int       @default(0)
+  imageUrl    String?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  @@index([parentId])
+  @@index([deletedAt])
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  logoUrl   String?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  products Product[]
+}
+
+// Marketing entity. Purchasable units are its ProductVariants.
+model Product {
+  id          String        @id @default(cuid())
+  vendorId    String
+  categoryId  String?
+  brandId     String?
+  slug        String        @unique
+  title       String
+  description String? // rich text/markdown
+  status      ProductStatus @default(DRAFT)
+  publishedAt DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  vendor     Vendor           @relation(fields: [vendorId], references: [id])
+  category   Category?        @relation(fields: [categoryId], references: [id])
+  brand      Brand?           @relation(fields: [brandId], references: [id])
+  options    ProductOption[]
+  variants   ProductVariant[]
+  images     ProductImage[]
+  reviews    Review[]
+  wishedBy   WishlistItem[]
+  orderItems OrderItem[]
+
+  @@index([vendorId])
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+// Attribute-based variants: options (e.g. "Size", "Color") are dynamic per product,
+// not hardcoded columns. A variant is a combination of option values.
+model ProductOption {
+  id        String @id @default(cuid())
+  productId String
+  name      String // e.g. "Size"
+  position  Int    @default(0)
+
+  product Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  values  ProductOptionValue[]
+
+  @@unique([productId, name])
+  @@index([productId])
+}
+
+model ProductOptionValue {
+  id       String @id @default(cuid())
+  optionId String
+  value    String // e.g. "Medium"
+  position Int    @default(0)
+
+  option   ProductOption        @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  variants VariantOptionValue[]
+
+  @@unique([optionId, value])
+  @@index([optionId])
+}
+
+model ProductVariant {
+  id                    String    @id @default(cuid())
+  productId             String
+  vendorId              String
+  sku                   String    @unique
+  priceInPaisa          Int
+  compareAtPriceInPaisa Int? // "was" price for showing discounts
+  currency              String    @default("NPR")
+  stockOnHand           Int       @default(0) // cached; source of truth is InventoryMovement sum
+  stockReserved         Int       @default(0) // held by in-progress checkouts
+  weightGrams           Int?
+  isDefault             Boolean   @default(false)
+  deletedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  product      Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  vendor       Vendor               @relation(fields: [vendorId], references: [id])
+  optionValues VariantOptionValue[]
+  images       ProductImage[]
+  movements    InventoryMovement[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+
+  @@index([productId])
+  @@index([vendorId])
+  @@index([deletedAt])
+}
+
+model VariantOptionValue {
+  variantId     String
+  optionValueId String
+
+  variant     ProductVariant     @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  optionValue ProductOptionValue @relation(fields: [optionValueId], references: [id], onDelete: Cascade)
+
+  @@id([variantId, optionValueId])
+  @@index([optionValueId])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  variantId String? // optional: image specific to a variant
+  url       String
+  alt       String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@index([variantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Inventory ledger (append-only). Never mutate stock without a movement row.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model InventoryMovement {
+  id        String          @id @default(cuid())
+  variantId String
+  delta     Int // signed: +received, -sold
+  reason    InventoryReason
+  reference String? // e.g. orderId, PO number
+  note      String?
+  actorId   String? // who triggered it (nullable for system)
+  createdAt DateTime        @default(now())
+
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([variantId, createdAt])
+  @@index([reference])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Commerce
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Cart {
+  id           String   @id @default(cuid())
+  userId       String? // null for guest carts
+  sessionToken String?  @unique // guest identity
+  currency     String   @default("NPR")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user  User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  variantId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, variantId])
+  @@index([variantId])
+}
+
+// Orders are immutable financial records: totals in paisa, address + line items
+// snapshotted at purchase time (not FKs), never soft-deleted.
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique // human-facing, e.g. ORN-2026-000123
+  userId      String?
+  vendorId    String // single-vendor now; splitting supported later
+  status      OrderStatus @default(PENDING)
+
+  currency          String @default("NPR")
+  subtotalInPaisa   Int    @default(0)
+  discountInPaisa   Int    @default(0)
+  shippingInPaisa   Int    @default(0)
+  taxRateBps        Int    @default(0) // 1300 = 13% VAT when enabled
+  taxInPaisa        Int    @default(0)
+  grandTotalInPaisa Int    @default(0)
+
+  couponId String?
+
+  // Shipping address snapshot (Nepal fields)
+  shipToName         String
+  shipToPhone        String
+  shipToProvince     String
+  shipToDistrict     String
+  shipToMunicipality String
+  shipToWard         String?
+  shipToStreet       String?
+  shipToLandmark     String?
+
+  placedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  vendor    Vendor      @relation(fields: [vendorId], references: [id])
+  coupon    Coupon?     @relation(fields: [couponId], references: [id])
+  items     OrderItem[]
+  payments  Payment[]
+  shipments Shipment[]
+
+  @@index([userId])
+  @@index([vendorId])
+  @@index([status])
+  @@index([placedAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  vendorId  String
+  productId String? // nullable: product may be archived later
+  variantId String?
+
+  // Snapshots — immutable record of what was bought
+  titleSnapshot    String
+  variantSnapshot  String? // e.g. "Size: M / Color: Red"
+  skuSnapshot      String
+  unitPriceInPaisa Int
+  quantity         Int     @default(1)
+  lineTotalInPaisa Int
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  vendor  Vendor          @relation(fields: [vendorId], references: [id])
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([vendorId])
+  @@index([productId])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  orderId        String
+  method         PaymentMethod
+  status         PaymentStatus @default(PENDING)
+  amountInPaisa  Int
+  currency       String        @default("NPR")
+  provider       String? // "khalti", "esewa", ...
+  providerRef    String? // gateway transaction id
+  idempotencyKey String?       @unique
+  paidAt         DateTime?
+  rawPayload     Json? // gateway callback payload for audit
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model Shipment {
+  id           String         @id @default(cuid())
+  orderId      String
+  status       ShipmentStatus @default(PENDING)
+  carrier      String?
+  trackingCode String?
+  shippedAt    DateTime?
+  deliveredAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model Coupon {
+  id                 String     @id @default(cuid())
+  code               String     @unique
+  type               CouponType
+  value              Int // PERCENT: basis points; FIXED: paisa
+  minSubtotalInPaisa Int?
+  usageLimit         Int? // total redemptions allowed
+  perUserLimit       Int?
+  timesUsed          Int        @default(0)
+  startsAt           DateTime?
+  endsAt             DateTime?
+  isActive           Boolean    @default(true)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  orders Order[]
+
+  @@index([isActive])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Trust
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Review {
+  id          String       @id @default(cuid())
+  userId      String
+  productId   String
+  orderItemId String? // links to a purchase → verified badge
+  rating      Int // 1..5 (enforced in app + check constraint later)
+  title       String?
+  body        String?
+  status      ReviewStatus @default(PENDING)
+  deletedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId]) // one review per user per product
+  @@index([productId, status])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Ops
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String // e.g. "order.refund", "product.update"
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+}

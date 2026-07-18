@@ -14,9 +14,10 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T4 — Prisma + Postgres data model v1 |
+| **Current task** | M0-T4 — Data model v1 (⚠️ schema done + validated; **initial migration pending** — Docker daemon unresponsive in setup env) |
 | **Next task** | M0-T5 — Design tokens + dark mode + base layout |
-| **Last shipped** | M0-T1..T3 — Next.js 16 app scaffolded, builds clean, Git initialized |
+| **Last shipped** | M0-T4 — Prisma 7 + full `schema.prisma` (25 models), pg driver adapter, db singleton, seed; `pnpm build` green |
+| **Blocker** | Local Postgres not reachable. To finish T4: `pnpm db:up` then `pnpm db:migrate --name init` then `pnpm db:seed` |
 
 ---
 
@@ -30,7 +31,7 @@
 | M0-T1 | Scaffold Next.js 16 (TS, Tailwind 4, App Router, `src/`) | S | — | ✅ `pnpm build` passes |
 | M0-T2 | pnpm + build-script approval, reproducible install | S | T1 | ✅ clean `pnpm install` |
 | M0-T3 | Git init + `.gitignore` + first commit | S | T1 | ✅ repo initialized |
-| M0-T4 | Prisma + Postgres data model v1 (marketplace-ready) | L | T1 | Schema migrates; core entities modeled |
+| M0-T4 | Prisma + Postgres data model v1 (marketplace-ready) | L | T1 | 🟡 Schema modeled + validated + builds; migration pending live DB |
 | M0-T5 | Design tokens, dark mode, base layout, shadcn/ui | M | T1 | Theme toggles; tokens in Tailwind config |
 | M0-T6 | Feature-based folder structure + conventions | S | T1 | `docs/ARCHITECTURE.md` reflects tree |
 | M0-T7 | Env config + validation (`env.ts` with zod) | S | T4 | Invalid env fails fast at boot |

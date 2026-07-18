@@ -1,0 +1,23 @@
+# Local development services. Not for production.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: oren_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: oren
+      POSTGRES_PASSWORD: oren_dev_pw
+      POSTGRES_DB: oren_shop
+    ports:
+      # Host 5544 -> container 5432 (non-default host port to avoid clashing with a local Postgres)
+      - "5544:5432"
+    volumes:
+      - oren_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oren -d oren_shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  oren_pgdata:
