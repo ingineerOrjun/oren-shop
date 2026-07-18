@@ -13,3 +13,4 @@ Chronological one-line record of significant decisions. Deep ones link to an ADR
 | 2026-07-18 | **Money as integers (paisa)**, **variant-level inventory + movement ledger** | Database principles |
 | 2026-07-18 | RBAC via **Role + Permission tables**; **attribute-based variants**; **tax fields present, 0% until VAT** | Data model v1 forks |
 | 2026-07-18 | **Prisma 7 + pg driver adapter** (`@prisma/adapter-pg`); runtime connection string | Prisma 7 default; edge-ready |
+| 2026-07-18 | **Design system**: Quiet Premium Minimalism · brand orange `#F97316` · Inter · OKLCH tokens · Lucide | [ADR-0006](ADR/0006-design-system-foundation.md) |

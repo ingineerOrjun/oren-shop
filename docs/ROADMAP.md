@@ -14,10 +14,10 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T4 — Data model v1 (⚠️ schema done + validated; **initial migration pending** — Docker daemon unresponsive in setup env) |
-| **Next task** | M0-T5 — Design tokens + dark mode + base layout |
-| **Last shipped** | M0-T4 — Prisma 7 + full `schema.prisma` (25 models), pg driver adapter, db singleton, seed; `pnpm build` green |
-| **Blocker** | Local Postgres not reachable. To finish T4: `pnpm db:up` then `pnpm db:migrate --name init` then `pnpm db:seed` |
+| **Current task** | M0-T5 — Design system (📄 **docs done, awaiting approval**; implementation queued) |
+| **Next task** | Implement design system: tokens → theme → Tailwind → shadcn → layout → primitives |
+| **Last shipped** | M0-T5 docs — `DESIGN_SYSTEM.md`, `UI_GUIDELINES.md`, `COMPONENT_LIBRARY.md`, ADR-0006 |
+| **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---
 
@@ -32,7 +32,7 @@
 | M0-T2 | pnpm + build-script approval, reproducible install | S | T1 | ✅ clean `pnpm install` |
 | M0-T3 | Git init + `.gitignore` + first commit | S | T1 | ✅ repo initialized |
 | M0-T4 | Prisma + Postgres data model v1 (marketplace-ready) | L | T1 | 🟡 Schema modeled + validated + builds; migration pending live DB |
-| M0-T5 | Design tokens, dark mode, base layout, shadcn/ui | M | T1 | Theme toggles; tokens in Tailwind config |
+| M0-T5 | Design system: docs → tokens → theme → Tailwind → shadcn → layout → primitives | L | T1 | 🟡 Docs done (ADR-0006); implementation pending approval |
 | M0-T6 | Feature-based folder structure + conventions | S | T1 | `docs/ARCHITECTURE.md` reflects tree |
 | M0-T7 | Env config + validation (`env.ts` with zod) | S | T4 | Invalid env fails fast at boot |
 | M0-T8 | CI (typecheck, lint, build) + Husky pre-commit | M | T1 | CI green on push |
