@@ -1,11 +1,10 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { env } from "@/lib/env";
 
 // Prisma 7 uses driver adapters: the connection string is provided at runtime.
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not set. Copy .env.example to .env.");
-}
+// `env` is validated (zod) — DATABASE_URL is guaranteed present and URL-shaped.
+const connectionString = env.DATABASE_URL;
 
 // Single PrismaClient across hot reloads in dev (Next.js re-imports modules,
 // which would otherwise open a new connection pool on every change).

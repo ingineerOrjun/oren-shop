@@ -3,6 +3,10 @@ import { cleanup } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, vi } from "vitest";
 
+// Provide a valid DATABASE_URL so importing the validated env module in tests
+// doesn't throw. Failure cases are tested via `validateServerEnv` directly.
+process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/oren_test";
+
 // Unmount React trees between tests to prevent cross-test leakage.
 afterEach(() => {
   cleanup();

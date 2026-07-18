@@ -7,6 +7,9 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 ### Added
 - **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
 
+### Added
+- **Environment validation (M0-T7)** — `src/lib/env.ts` (zod-validated server env, typed `env`), validated at boot via `src/instrumentation.ts`. `db.ts` now uses `env.DATABASE_URL`. Resolves TD-005, TD-008.
+
 ### Fixed
 - `Button` `asChild` now forwards a single child to Radix `Slot` (the conditional loading spinner previously broke `asChild` usage).
 - `Avatar` no longer sets `aria-label` on a role-less span — uses `role="img"` for the initials fallback and `alt` for the image (WCAG).
