@@ -12,3 +12,4 @@ Every deliberate shortcut is recorded here so debt stays visible. Priority: P1 (
 | TD-006 | No error monitoring (Sentry) | Pre-product | Blind to prod errors | Wire Sentry | P2 | Planned (M0-T9) |
 | TD-007 | `User` model not yet reconciled with Better Auth's expected tables | Auth integration is M3 | Auth wiring may need field/table alignment | Map Better Auth to existing `User`, add session/account tables | P2 | Planned (M3) |
 | TD-008 | `db.ts` reads `DATABASE_URL` with an ad-hoc guard | Env module is M0-T7 | Config errors surface late | Centralize via zod-validated `src/lib/env.ts` | P1 | Planned (M0-T7) |
+| TD-009 | `next.config` allows `picsum.photos`; dev demo pages (`components/dev/*`) render on `/` | Design-system verification needs sample images/data | Demo code + placeholder host in the app | Replace with R2/CDN host; move demos off `/` when real pages land | P2 | Planned (M1) |

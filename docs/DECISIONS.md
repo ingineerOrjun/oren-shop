@@ -15,3 +15,4 @@ Chronological one-line record of significant decisions. Deep ones link to an ADR
 | 2026-07-18 | **Prisma 7 + pg driver adapter** (`@prisma/adapter-pg`); runtime connection string | Prisma 7 default; edge-ready |
 | 2026-07-18 | **Design system**: Quiet Premium Minimalism · brand orange `#F97316` · Inter · OKLCH tokens · Lucide | [ADR-0006](ADR/0006-design-system-foundation.md) |
 | 2026-07-18 | **Form primitives are state-library-agnostic** — `Field` wires a11y (label/desc/error) without react-hook-form; RHF + zod resolver added later at form-heavy features (checkout/auth) | Keeps primitives reusable; avoids an unnecessary dep now |
+| 2026-07-18 | **Money display**: `formatNPR` renders paisa as `Rs` with South-Asian lakh grouping (`en-IN`), decimals only when non-zero; formatters cached | Nepal-native number format; hot-path perf at scale |

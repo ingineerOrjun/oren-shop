@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T5 — Component library (Batches 1–4 ✅ done; building 5–7) |
-| **Next task** | Batch 5 — Ecommerce (Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist) |
-| **Last shipped** | Batch 4 — Badge · Alert · Toast · Dialog · Sheet · Tooltip · Skeleton · Spinner · Empty · Error; MobileNav refactored onto Sheet; 103 tests green; PRR passed; verified light/dark |
+| **Current task** | M0-T5 — Component library (Batches 1–5 ✅ done; building 6–7) |
+| **Next task** | Batch 6 — Checkout (Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card) |
+| **Last shipped** | Batch 5 — Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist + money util (paisa→NPR); 148 tests green; PRR passed; verified light/dark |
 | **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---

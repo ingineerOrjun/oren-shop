@@ -20,6 +20,9 @@ Rigor scales to change size. For a **feature or material change**, all of: funct
 ## The 1M-users test (before every implementation)
 Ask: "If Oren Shop had 1 million users tomorrow, would I still build it this way?" If **no**, document the trade-off in an ADR or `TECH_DEBT.md` **before** committing. Never let a scale compromise ship silently.
 
+## OSS-package quality bar (every reusable component/utility)
+Ask: "Could this be published as a standalone open-source package?" If not, improve API, naming, typing, docs (JSDoc: purpose/props/states/a11y), accessibility, and reusability **before committing**. Target quality: shadcn/ui, Radix UI, Vercel's design system. No leaking internals, no app-specific coupling in shared primitives.
+
 ## New-dependency checklist (before adding ANY package)
 Answer, and record the verdict in the commit/PR (or an ADR if significant): (1) Why is it needed? (2) Is there a native/browser/existing-dep solution? (3) Tree-shakeable? (4) Maintenance history (active, widely used)? (5) Bundle-size impact? (6) Still appropriate at 1M+ users? **Prefer fewer, well-maintained dependencies over convenience.**
 

@@ -12,8 +12,8 @@ Each built component ships with a colocated `*.test.tsx` (unit + `jest-axe` a11y
 | 2 — Navigation | Header · Navigation · Mobile Nav · Search Bar · Breadcrumb · Footer | ✅ Done |
 | 3 — Forms | Input · Textarea · Label · Field · Select · Checkbox · Radio · Switch | ✅ Done |
 | 4 — Feedback | Badge · Alert · Toast · Dialog · Sheet · Tooltip · Skeleton · Spinner · Empty · Error | ✅ Done |
-| 5 — Ecommerce | Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist | ⏳ Next |
-| 6 — Checkout | Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card | ⏳ |
+| 5 — Ecommerce | Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist | ✅ Done |
+| 6 — Checkout | Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card | ⏳ Next |
 | 7 — Profile | Avatar · Profile Card · Order Card · Timeline · Status Badge | ⏳ |
 
 ## Component Development Rules (the contract every component signs)
