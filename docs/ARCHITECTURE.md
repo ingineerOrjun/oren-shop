@@ -23,21 +23,13 @@ Oren Shop is a mobile-first ecommerce platform for the Nepal market, built as a 
 | Deploy | Vercel (app) + managed Postgres (Neon/Railway) | Docker for local parity |
 
 ## Architecture Decision Records (ADRs)
+Full records live in [`docs/ADR/`](ADR/README.md). Summary:
 
-### ADR-001 — Monolith over separate NestJS backend
-A separate service doubles deploy/auth/observability surface for zero benefit at current scale. Extract a service later *only* when one needs independent scaling. **Status: Accepted.**
-
-### ADR-002 — Better Auth over Clerk
-Clerk is faster to start but bills per monthly-active-user — a five-figure/month tax at scale for a solved problem. Better Auth keeps user data in our Postgres. **Status: Accepted.**
-
-### ADR-003 — Marketplace-ready schema, single-vendor UI
-Products/orders carry `vendorId`; payout tables exist from v1. Retrofitting tenancy into orders/payments later is a brutal migration. We just don't build vendor onboarding yet. **Status: Accepted.**
-
-### ADR-004 — Nepal-first commerce assumptions
-COD is a first-class payment method (not an afterthought), NPR is the base currency, Khalti is the launch gateway, and mobile is the primary form factor. **Status: Accepted.**
-
-### ADR-005 — Postgres full-text search before Meilisearch
-Ship search with Postgres `tsvector` + GIN indexes; introduce Meilisearch when catalog size/relevance demands it. **Status: Accepted.**
+- **[ADR-0001](ADR/0001-monolith-over-nestjs.md)** — Next.js monolith over separate NestJS backend.
+- **[ADR-0002](ADR/0002-better-auth-over-clerk.md)** — Better Auth over Clerk (no per-MAU tax; own the data).
+- **[ADR-0003](ADR/0003-marketplace-ready-schema.md)** — Marketplace-ready schema, single-vendor UI.
+- **[ADR-0004](ADR/0004-nepal-first-commerce.md)** — Nepal-first commerce (COD-first, NPR/paisa, Khalti, mobile).
+- **[ADR-0005](ADR/0005-postgres-fts-first.md)** — Postgres full-text search before Meilisearch.
 
 ## Folder Structure (feature-based)
 ```

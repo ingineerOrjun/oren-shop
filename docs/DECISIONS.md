@@ -1,0 +1,13 @@
+# Decision Log
+
+Chronological one-line record of significant decisions. Deep ones link to an ADR.
+
+| Date | Decision | Rationale / Link |
+|------|----------|------------------|
+| 2026-07-18 | Launch market: **Nepal-first** (NPR/paisa, COD-first, Khalti, mobile) | [ADR-0004](ADR/0004-nepal-first-commerce.md) |
+| 2026-07-18 | **Marketplace-ready schema, single-vendor UI** | [ADR-0003](ADR/0003-marketplace-ready-schema.md) |
+| 2026-07-18 | **Next.js full-stack monolith** (no separate NestJS) | [ADR-0001](ADR/0001-monolith-over-nestjs.md) |
+| 2026-07-18 | Auth: **Better Auth** (not Clerk) | [ADR-0002](ADR/0002-better-auth-over-clerk.md) |
+| 2026-07-18 | Search: **Postgres FTS** first, Meilisearch later | [ADR-0005](ADR/0005-postgres-fts-first.md) |
+| 2026-07-18 | Package manager **pnpm**; native builds via `allowBuilds:` map | pnpm 11 config change |
+| 2026-07-18 | **Money as integers (paisa)**, **variant-level inventory + movement ledger** | Database principles |
