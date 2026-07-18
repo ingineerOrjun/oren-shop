@@ -17,7 +17,7 @@ Adopt **"Quiet Premium Minimalism"**: a neutral (zinc) canvas with a single conf
 ## Consequences
 - **+** Consistency, accessibility, and speed are structural, not per-page heroics. Token-only styling makes theme/rebrand a config change.
 - **+** A single accent keeps the primary action unambiguous — good for conversion.
-- **− / Watch:** white-on-orange fails WCAG AA (~2.85:1). **Primary buttons therefore use a near-black label on orange** (~6.6:1); orange-as-text on neutral uses `orange-700` (light) / `orange-400` (dark). This is a deliberate, documented trade-off; the alternative (near-black CTA, orange as pure accent) remains available if brand preference changes.
+- **− / Watch:** white-on-`#F97316` fails WCAG AA (~2.85:1). **Resolved:** the primary CTA fill is the deeper `#C2410C` (white label, 5.1:1 ✓, hover `#9A3412`); the vivid `#F97316` is retained as the brand *accent* (focus rings, links, badges, active states). Orange-as-text on neutral uses `orange-700` (light) / `orange-400` (dark).
 - **−** Inter over Geist trades a little distinctiveness for maximum legibility and ubiquity (accepted).
 
 ## Alternatives considered

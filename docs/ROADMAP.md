@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T5 — Design system (📄 **docs done, awaiting approval**; implementation queued) |
-| **Next task** | Implement design system: tokens → theme → Tailwind → shadcn → layout → primitives |
-| **Last shipped** | M0-T5 docs — `DESIGN_SYSTEM.md`, `UI_GUIDELINES.md`, `COMPONENT_LIBRARY.md`, ADR-0006 |
+| **Current task** | M0-T5 — Design system (tokens/theme/Tailwind/Button ✅ live & verified; remaining: base layout, rest of primitives, ecommerce components) |
+| **Next task** | Base layout shell (Navbar + Footer + Container) → remaining primitives via shadcn |
+| **Last shipped** | M0-T5 impl — OKLCH-ready tokens (light/dark), Inter, dark-mode toggle, Button primitive; verified in browser both themes |
 | **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---

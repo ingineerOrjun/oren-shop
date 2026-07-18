@@ -34,10 +34,10 @@ Authored in OKLCH for perceptual uniformity and reliable contrast. Hex shown for
 | 200 | `#FED7AA` | borders on tinted surfaces |
 | 300 | `#FDBA74` | dark-mode accent text |
 | 400 | `#FB923C` | **dark-mode brand text/icon** |
-| 500 | `#F97316` | **brand identity, primary fill, focus ring** |
-| 600 | `#EA580C` | primary hover, gradients |
-| 700 | `#C2410C` | **light-mode brand text/link** (AA on white) |
-| 800 | `#9A3412` | pressed, deep accents |
+| 500 | `#F97316` | **brand identity, focus ring, accents, badges** |
+| 600 | `#EA580C` | gradients, hover tints |
+| 700 | `#C2410C` | **primary CTA fill** (AA 5.1:1 w/ white); also brand text/link on white |
+| 800 | `#9A3412` | **primary CTA hover**, pressed, deep accents |
 | 900 | `#7C2D12` | — |
 | 950 | `#431407` | dark tint bg |
 
@@ -65,8 +65,9 @@ Component code uses these role tokens, **never raw scale values**.
 | `--muted-foreground` | `#52525B` | `#A1A1AA` | secondary text (AA-safe) |
 | `--card` / `--card-foreground` | `#FFFFFF` / `#18181B` | `#18181B` / `#FAFAFA` | cards, panels |
 | `--popover` / `--popover-foreground` | `#FFFFFF` / `#18181B` | `#18181B` / `#FAFAFA` | menus, tooltips |
-| `--primary` | `#F97316` | `#F97316` | brand fill (CTA) |
-| `--primary-foreground` | `#1A120B` | `#1A120B` | **near-black label on orange (AA ~6.6:1)** |
+| `--primary` | `#C2410C` | `#C2410C` | **CTA fill (white label, AA 5.1:1)** |
+| `--primary-foreground` | `#FFFFFF` | `#FFFFFF` | white label on CTA |
+| `--primary-hover` | `#9A3412` | `#9A3412` | CTA hover |
 | `--secondary` / `-foreground` | `#F4F4F5` / `#18181B` | `#27272A` / `#FAFAFA` | secondary buttons |
 | `--accent` / `-foreground` | `#FFF7ED` / `#9A3412` | `#27272A` / `#FDBA74` | hover tint, subtle highlights |
 | `--brand-text` | `#C2410C` | `#FB923C` | orange as text/link/icon on neutral (AA-safe) |
@@ -75,7 +76,7 @@ Component code uses these role tokens, **never raw scale values**.
 | `--ring` | `#F97316` | `#F97316` | focus ring |
 | `--destructive` / `-foreground` | `#DC2626` / `#FFFFFF` | `#EF4444` / `#18181B` | delete/error actions |
 
-**Contrast contract:** body text ≥ 4.5:1, large text (≥24px or ≥18.66px bold) and UI/icons ≥ 3:1. `--muted-foreground` chosen at neutral-600/400 to clear 4.5:1 on its background. Never place white on `--primary`.
+**Contrast contract:** body text ≥ 4.5:1, large text (≥24px or ≥18.66px bold) and UI/icons ≥ 3:1. `--muted-foreground` chosen at neutral-600/400 to clear 4.5:1 on its background. `--primary` is `#C2410C` specifically so white labels clear AA (5.1:1) — the vivid `#F97316` is the brand *accent* (rings/badges/links), not the CTA fill, because white on `#F97316` fails (2.85:1).
 
 ---
 
