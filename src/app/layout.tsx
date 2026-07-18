@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
 import { ThemeProvider } from "@/components/theme-provider";
+import { footerNav, mainNav } from "@/config/nav";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -35,7 +38,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <Header navItems={mainNav} />
           {children}
+          <Footer sections={footerNav} />
         </ThemeProvider>
       </body>
     </html>

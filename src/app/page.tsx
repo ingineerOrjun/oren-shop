@@ -1,6 +1,6 @@
 import { ShoppingCart } from "lucide-react";
 
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 
 const swatches = [
@@ -29,8 +29,17 @@ export default function StyleReference() {
             Design System
           </h1>
         </div>
-        <ThemeToggle />
       </header>
+
+      <div className="mt-6">
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Design System", href: "/" },
+            { label: "Components" },
+          ]}
+        />
+      </div>
 
       {/* Typography */}
       <section className="mt-12">

@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T5 — Component library (Batch 1 Layout ✅ done; building batches 2–7) |
-| **Next task** | Batch 2 — Navigation (Header · Navigation · Mobile Nav · Search Bar · Breadcrumb · Footer) |
-| **Last shipped** | Batch 1 — Container · Section · Stack · Grid · Divider (+ Vitest/jest-axe harness); 31 tests green |
+| **Current task** | M0-T5 — Component library (Batches 1–2 ✅ done; building 3–7) |
+| **Next task** | Batch 3 — Forms (Input · Textarea · Select · Checkbox · Radio · Switch · Form Field) |
+| **Last shipped** | Batch 2 — Header · Navigation · Mobile Nav · Search Bar · Breadcrumb · Footer; wired into app shell; 54 tests green; verified light/dark |
 | **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---
