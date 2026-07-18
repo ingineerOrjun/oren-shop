@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T5 — Component library (Batches 1–5 ✅ done; building 6–7) |
-| **Next task** | Batch 6 — Checkout (Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card) |
-| **Last shipped** | Batch 5 — Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist + money util (paisa→NPR); 148 tests green; PRR passed; verified light/dark |
+| **Current task** | M0-T5 — Component library (Batches 1–6 ✅ done; building 7) |
+| **Next task** | Batch 7 — Profile (Avatar · Profile Card · Order Card · Timeline · Status Badge) |
+| **Last shipped** | Batch 6 — Checkout components + `src/domain` layer (cart/coupon/payment/address, single-source math); 183 tests green; PRR passed; verified light/dark |
 | **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---

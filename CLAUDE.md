@@ -20,6 +20,12 @@ Rigor scales to change size. For a **feature or material change**, all of: funct
 ## The 1M-users test (before every implementation)
 Ask: "If Oren Shop had 1 million users tomorrow, would I still build it this way?" If **no**, document the trade-off in an ADR or `TECH_DEBT.md` **before** committing. Never let a scale compromise ship silently.
 
+## API-first domain components
+Before implementing any cart/checkout/order/account/ecommerce component, define its **data contract** as a stable domain type. Components must work with mock data, REST, Server Actions, and a future GraphQL layer. **Never couple a UI component to a Prisma model or DB schema** — depend on domain types in `src/domain/*` and map at the boundary so the backend can evolve independently.
+
+## Single source of truth for business logic
+Pricing, coupons, shipping, inventory, taxes, payments: exactly **one** implementation, in a reusable domain library (`src/domain/*` or `src/lib/*`). Never duplicate a calculation across components — components consume domain functions/types, they don't recompute. Before committing, ask: is this reusable? is any business logic duplicated? will this API still make sense in two years? would Shopify/Stripe/Vercel engineers approve this abstraction? If no — refactor first.
+
 ## OSS-package quality bar (every reusable component/utility)
 Ask: "Could this be published as a standalone open-source package?" If not, improve API, naming, typing, docs (JSDoc: purpose/props/states/a11y), accessibility, and reusability **before committing**. Target quality: shadcn/ui, Radix UI, Vercel's design system. No leaking internals, no app-specific coupling in shared primitives.
 

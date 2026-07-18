@@ -5,6 +5,9 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 ## [Unreleased]
 
 ### Added
+- **Domain layer (`src/domain/*`)** — API-first, backend-agnostic contracts + business logic as the single source of truth: `cart` (`CartLine`, `computeCartTotals`), `coupon` (`computeCouponDiscount`), `payment` (`PAYMENT_METHODS`, COD-first), `address` (`formatAddress`). Fully unit-tested.
+- **Component library — Batch 6 (Checkout)** — `CartItem`, `CartSummary`, `CouponInput`, `OrderSummary`, `CheckoutStepper`, `PaymentMethodCard`, `AddressCard`, plus a shared `TotalsBreakdown`. All consume domain types/functions (no duplicated money math). 183 tests; PRR passed; verified light + dark.
+
 - **Component library — Batch 5 (Ecommerce)** — `PriceDisplay` (paisa→NPR, sale + SR announcement), `Rating` (fractional stars), `StockBadge`, `DiscountBadge`, `QuantitySelector` (spinbutton, clamped), `VariantSelector` (radiogroups, unavailable disabled), `AddToCartButton` (async pending + sold-out), `WishlistButton` (aria-pressed), `ProductCard`, `ProductGallery` (tablist thumbnails). New `src/lib/money.ts` utility (`formatNPR` with Nepali lakh grouping + cached formatters, `discountPercent`, conversions). 148 tests; PRR passed; verified light + dark.
 
 - **Component library — Batch 4 (Feedback)** — `Badge`, `Alert` (polite/assertive by variant), `Toast` (sonner, themed), `Dialog` (modal), `Sheet` (edge drawer), `Tooltip` (Radix), `Skeleton`, `Spinner`, `EmptyState`, `ErrorState`. `Toaster` + `TooltipProvider` mounted in the root layout. New deps evaluated against the 1M-users + dependency checklist: `sonner`, `@radix-ui/react-tooltip` (both client-only, tree-shakeable, actively maintained). 103 tests passing; PRR passed; verified light + dark.

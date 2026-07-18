@@ -13,8 +13,10 @@ Each built component ships with a colocated `*.test.tsx` (unit + `jest-axe` a11y
 | 3 — Forms | Input · Textarea · Label · Field · Select · Checkbox · Radio · Switch | ✅ Done |
 | 4 — Feedback | Badge · Alert · Toast · Dialog · Sheet · Tooltip · Skeleton · Spinner · Empty · Error | ✅ Done |
 | 5 — Ecommerce | Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist | ✅ Done |
-| 6 — Checkout | Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card | ⏳ Next |
-| 7 — Profile | Avatar · Profile Card · Order Card · Timeline · Status Badge | ⏳ |
+| 6 — Checkout | Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card | ✅ Done |
+| 7 — Profile | Avatar · Profile Card · Order Card · Timeline · Status Badge | ⏳ Next |
+
+**Domain layer** (`src/domain/*`) — stable, backend-agnostic contracts + business logic (single source of truth): `cart` (`CartLine`, `computeCartTotals`), `coupon` (`computeCouponDiscount`), `payment` (`PAYMENT_METHODS`), `address` (`formatAddress`). UI components consume these; they never recompute money or couple to Prisma.
 
 ## Component Development Rules (the contract every component signs)
 Each component, when built, must document and implement:
