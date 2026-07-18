@@ -23,8 +23,10 @@ export const serverEnvSchema = z.object({
     .string()
     .min(1, "DATABASE_URL is required")
     .refine(isUrl, "DATABASE_URL must be a valid Postgres connection URL"),
+  // Optional: error monitoring is off until a DSN is provided.
+  SENTRY_DSN: z.string().optional(),
   // Future (validated as they're introduced): KHALTI_* (M2), BETTER_AUTH_* (M3),
-  // R2_* / RESEND_API_KEY / SENTRY_DSN (later). See .env.example.
+  // R2_* / RESEND_API_KEY (later). See .env.example.
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
