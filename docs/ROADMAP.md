@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T5 — Design system (tokens/theme/Tailwind/Button ✅ live & verified; remaining: base layout, rest of primitives, ecommerce components) |
-| **Next task** | Base layout shell (Navbar + Footer + Container) → remaining primitives via shadcn |
-| **Last shipped** | M0-T5 impl — OKLCH-ready tokens (light/dark), Inter, dark-mode toggle, Button primitive; verified in browser both themes |
+| **Current task** | M0-T5 — Component library (Batch 1 Layout ✅ done; building batches 2–7) |
+| **Next task** | Batch 2 — Navigation (Header · Navigation · Mobile Nav · Search Bar · Breadcrumb · Footer) |
+| **Last shipped** | Batch 1 — Container · Section · Stack · Grid · Divider (+ Vitest/jest-axe harness); 31 tests green |
 | **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---

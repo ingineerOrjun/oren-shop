@@ -1,6 +1,20 @@
 # Oren Shop — Component Library
 
-The catalog of reusable components that must exist **before** feature pages. Nothing here is built yet — this is the contract each component fulfills when implemented. Tokens come from `DESIGN_SYSTEM.md`; application rules from `UI_GUIDELINES.md`.
+The catalog of reusable components that must exist **before** feature pages — the contract each component fulfills when implemented. Tokens come from `DESIGN_SYSTEM.md`; application rules from `UI_GUIDELINES.md`.
+
+## Implementation status
+Each built component ships with a colocated `*.test.tsx` (unit + `jest-axe` a11y).
+
+| Batch | Components | Status |
+|-------|-----------|--------|
+| 1 — Layout | Container · Section · Stack · Grid · Divider | ✅ Done |
+| — | Button (built early with the token layer) | ✅ Done |
+| 2 — Navigation | Header · Navigation · Mobile Nav · Search Bar · Breadcrumb · Footer | ⏳ Next |
+| 3 — Forms | Input · Textarea · Select · Checkbox · Radio · Switch · Form Field | ⏳ |
+| 4 — Feedback | Badge · Alert · Toast · Modal · Drawer · Tooltip · Skeleton · Spinner · Empty · Error | ⏳ |
+| 5 — Ecommerce | Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist | ⏳ |
+| 6 — Checkout | Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card | ⏳ |
+| 7 — Profile | Avatar · Profile Card · Order Card · Timeline · Status Badge | ⏳ |
 
 ## Component Development Rules (the contract every component signs)
 Each component, when built, must document and implement:
