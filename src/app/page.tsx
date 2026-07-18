@@ -2,6 +2,20 @@ import { ShoppingCart } from "lucide-react";
 
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 
 const swatches = [
   { name: "background", cls: "bg-background border" },
@@ -79,6 +93,63 @@ export default function StyleReference() {
           <Button variant="link">Link</Button>
           <Button loading>Loading</Button>
           <Button disabled>Disabled</Button>
+        </div>
+      </section>
+
+      {/* Forms */}
+      <section className="mt-12">
+        <h2 className="mb-4 text-sm font-semibold text-muted-foreground">
+          Form controls
+        </h2>
+        <div className="grid max-w-2xl gap-6">
+          <Field label="Full name" description="As it should appear on delivery.">
+            <Input placeholder="Aarav Sharma" />
+          </Field>
+
+          <Field label="Email" error="Please enter a valid email address." required>
+            <Input type="email" defaultValue="not-an-email" />
+          </Field>
+
+          <Field label="District">
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Select district" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ktm">Kathmandu</SelectItem>
+                <SelectItem value="pkr">Pokhara</SelectItem>
+                <SelectItem value="btl">Butwal</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field label="Delivery notes">
+            <Textarea placeholder="Landmark, gate colour, etc." />
+          </Field>
+
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-sm font-medium">Payment method</legend>
+            <RadioGroup defaultValue="cod" aria-label="Payment method">
+              <div className="flex items-center gap-2">
+                <RadioGroupItem id="pm-cod" value="cod" />
+                <Label htmlFor="pm-cod">Cash on delivery</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <RadioGroupItem id="pm-khalti" value="khalti" />
+                <Label htmlFor="pm-khalti">Khalti</Label>
+              </div>
+            </RadioGroup>
+          </fieldset>
+
+          <div className="flex items-center gap-2">
+            <Checkbox id="terms" defaultChecked />
+            <Label htmlFor="terms">I agree to the terms</Label>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Switch id="promos" />
+            <Label htmlFor="promos">Send me promotions</Label>
+          </div>
         </div>
       </section>
 

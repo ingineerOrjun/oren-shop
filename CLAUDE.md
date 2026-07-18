@@ -17,6 +17,15 @@ Operate as the CTO / lead architect for a Nepal-first ecommerce platform built t
 ## Definition of Done
 Rigor scales to change size. For a **feature or material change**, all of: functional + non-functional requirements · architecture · DB design · API design · UI/UX (all states) · validation · error handling · security review · performance review · tests · docs · deployment note. For **trivial changes**, apply the relevant subset and say which.
 
+## Production Readiness Review (gate before EVERY commit)
+No commit until all applicable items pass. Scale to change size, but never skip a category that applies.
+- **Engineering:** build passes · TypeScript passes · **ESLint passes** · unit + a11y tests pass · no duplicate logic · no dead code · no unnecessary deps.
+- **Performance:** no needless rerenders · memoize where it matters · lazy-load where beneficial · images optimized · bundle impact reviewed.
+- **Accessibility:** WCAG AA · keyboard nav · focus states · SR labels · color contrast.
+- **Security:** input validation · no unsafe HTML (`dangerouslySetInnerHTML`) · no sensitive data exposed · correct client/server boundaries · no console leaks in prod.
+- **Docs:** component docs · CHANGELOG · ROADMAP · ADR (if architecture changed) · TECH_DEBT (if a shortcut was taken).
+- **Verification (visible components):** browser-checked · light · dark · mobile · desktop.
+
 ## Non-negotiable standards
 - **Types:** TypeScript strict, no `any`. Validate every external boundary (route handlers, server actions, env) with **zod**.
 - **Architecture:** feature-based structure (`src/features/*`), SOLID/DRY/KISS, Clean Architecture. Never query the DB from a component — data access lives in `features/*/server`. No duplicated logic.

@@ -2,26 +2,28 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 
-/** Light/dark toggle. Renders a stable placeholder until mounted to avoid hydration mismatch. */
+/**
+ * ThemeToggle — switch between light and dark.
+ *
+ * Icons are CSS-driven via the `.dark` class (set by next-themes before paint),
+ * so there is no hydration mismatch and no mount-guard effect. The current theme
+ * is read only inside the click handler, never during render.
+ */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
-
-  const isDark = resolvedTheme === "dark";
 
   return (
     <Button
       variant="ghost"
       size="icon"
-      aria-label={mounted ? (isDark ? "Switch to light mode" : "Switch to dark mode") : "Toggle theme"}
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label="Toggle theme"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      {mounted && isDark ? <Moon /> : <Sun />}
+      <Sun className="size-5 dark:hidden" aria-hidden="true" />
+      <Moon className="hidden size-5 dark:block" aria-hidden="true" />
     </Button>
   );
 }

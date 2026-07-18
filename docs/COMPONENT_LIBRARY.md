@@ -10,8 +10,8 @@ Each built component ships with a colocated `*.test.tsx` (unit + `jest-axe` a11y
 | 1 — Layout | Container · Section · Stack · Grid · Divider | ✅ Done |
 | — | Button (built early with the token layer) | ✅ Done |
 | 2 — Navigation | Header · Navigation · Mobile Nav · Search Bar · Breadcrumb · Footer | ✅ Done |
-| 3 — Forms | Input · Textarea · Select · Checkbox · Radio · Switch · Form Field | ⏳ Next |
-| 4 — Feedback | Badge · Alert · Toast · Modal · Drawer · Tooltip · Skeleton · Spinner · Empty · Error | ⏳ |
+| 3 — Forms | Input · Textarea · Label · Field · Select · Checkbox · Radio · Switch | ✅ Done |
+| 4 — Feedback | Badge · Alert · Toast · Modal · Drawer · Tooltip · Skeleton · Spinner · Empty · Error | ⏳ Next |
 | 5 — Ecommerce | Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist | ⏳ |
 | 6 — Checkout | Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card | ⏳ |
 | 7 — Profile | Avatar · Profile Card · Order Card · Timeline · Status Badge | ⏳ |

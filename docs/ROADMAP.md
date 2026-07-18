@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T5 — Component library (Batches 1–2 ✅ done; building 3–7) |
-| **Next task** | Batch 3 — Forms (Input · Textarea · Select · Checkbox · Radio · Switch · Form Field) |
-| **Last shipped** | Batch 2 — Header · Navigation · Mobile Nav · Search Bar · Breadcrumb · Footer; wired into app shell; 54 tests green; verified light/dark |
+| **Current task** | M0-T5 — Component library (Batches 1–3 ✅ done; building 4–7) |
+| **Next task** | Batch 4 — Feedback (Badge · Alert · Toast · Modal · Drawer · Tooltip · Skeleton · Spinner · Empty · Error) |
+| **Last shipped** | Batch 3 — Input · Textarea · Label · Field · Select · Checkbox · Radio · Switch; 78 tests green; PRR passed; verified light/dark |
 | **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---

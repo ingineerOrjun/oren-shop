@@ -5,6 +5,11 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 ## [Unreleased]
 
 ### Added
+- **Component library — Batch 3 (Forms)** — `Input`, `Textarea`, `Label`, `Field` (accessible label/description/error wiring, `role="alert"`, auto `aria-describedby`/`aria-invalid`), `Select`, `Checkbox`, `RadioGroup`, `Switch` (Radix-based). State-library-agnostic (no react-hook-form yet). Production Readiness Review gate introduced and passed (build/types/lint/tests/a11y/visual). 78 tests passing.
+
+### Changed
+- `ThemeToggle` reworked to drive icons via the `.dark` class instead of a mount-guard effect — removes a hydration edge case and satisfies `react-hooks/set-state-in-effect`.
+
 - **Component library — Batch 2 (Navigation)** — `Header` (sticky, responsive, cart badge), `Navigation` (active-aware links), `MobileNav` (Radix Dialog drawer, focus-trapped), `SearchBar` (self-navigating, clearable), `Breadcrumb` (aria-current), `Footer` (trust row + link columns). Wired into the app shell via `src/config/nav.ts`; `tw-animate-css` added for drawer/overlay motion. Verified in light + dark. 54 tests passing.
 - **Component library — Batch 1 (Layout primitives)** — `Container`, `Section`, `Stack`, `Grid` (responsive columns), `Divider` (horizontal/vertical/labeled). All `cva` + `forwardRef` + `asChild`, token-only, mobile-first. Test harness expanded with `jest-axe`; 31 unit + a11y tests passing.
 - **Design system (implementation, part 1)** — token layer in `globals.css` (light/dark CSS variables mapped to Tailwind 4 `@theme`: color, radius, elevation, motion), Inter via `next/font`, class-based dark mode (`next-themes`) + accessible theme toggle, `cn()` util, `components.json` for shadcn, and the **Button** primitive (6 variants, sizes, loading/disabled). CTA resolved to `#C2410C` + white (AA 5.1:1). Verified in-browser in both themes. A `/` style-reference page renders the tokens.
