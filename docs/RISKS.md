@@ -11,3 +11,9 @@ Reviewed when major features are added. Likelihood/Impact: Low / Med / High.
 | R-005 | **DB latency to Nepal** — provider region far from users | Med | Med | Choose Postgres region near users (Singapore/Mumbai); CDN for static; edge caching | To evaluate at deploy |
 | R-006 | **Payment/inventory race conditions** — oversell, double-charge | Med | High | DB transactions, stock reservation, idempotency keys on payment callbacks | Planned (M2) |
 | R-007 | **Secrets leakage** — keys in repo/logs | Low | High | Env-only secrets, `.gitignore` enforced, no secret logging, rotate on exposure | Controlled |
+| R-008 | **Search quality** — Postgres FTS relevance/typo tolerance below expectation | Med | Med | Weighted `tsvector` + `pg_trgm`; measure zero-result rate; defined Meilisearch trigger | Planned (M1) |
+| R-009 | **Faceted-URL crawl bloat** — filter combos create duplicate/thin pages | Med | Med | Canonical rules; index only whitelisted facets; `noindex` multi-facet/search (SEO doc) | Planned (M1) |
+| R-010 | **Mobile filter overload** — power-filter UX overwhelms casual mobile users | Med | Med | Bottom-sheet, sensible defaults, active-count, one-tap clear | Planned (M1) |
+| R-011 | **Weak trust → high bounce** — first-time Nepali visitors distrust new store | High | High | Reviews, COD/secure badges, real imagery, delivery clarity near buy box | Planned (M1) |
+| R-012 | **Thin launch catalog** — store feels empty | Med | Med | Seed meaningful categories/products; graceful empty states; curated collections | Planned (M1) |
+| R-013 | **CWV regressions** — image/JS bloat breaks LCP/CLS budgets | Med | High | `sharp` + fixed aspect ratios; perf as a release gate; measure p75 mobile | Planned (M1) |

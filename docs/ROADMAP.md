@@ -40,7 +40,9 @@
 
 ### M1 — Catalog
 **Goal:** a browsable store. Products, categories, images, search, filters.
-Products, variants, categories (nested), media (R2), PDP + PLP, Postgres full-text search + faceted filters, pagination. Add `sharp` for image optimization here.
+**📄 Fully planned** — see [PRD_M1_CATALOG.md](PRD_M1_CATALOG.md), [M1_IMPLEMENTATION_PLAN.md](M1_IMPLEMENTATION_PLAN.md), [SEO_STRATEGY.md](SEO_STRATEGY.md), [ANALYTICS_PLAN.md](ANALYTICS_PLAN.md).
+Batches: B1 data+seed+repositories · B2 SEO/media infra · B3 Category/PLP · B4 PDP · B5 Search (FTS + pg_trgm) · B6 Home · B7 perf/SEO/a11y gate. Decisions: paginated URLs + "Load more" (not pure infinite scroll); COD/delivery trust block on PDP; faceted-URL indexation rules.
+**Implementation gated on:** M0 → 100% (Batch 7 + wrap-up) · Foundation Review approved · PRD approved.
 
 ### M2 — Commerce Core *(first revenue)*
 **Goal:** customers can pay. Cart, checkout, orders, **COD + Khalti**, invoices, order emails (Resend), inventory decrement, stock reservation.
