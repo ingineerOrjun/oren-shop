@@ -17,6 +17,12 @@ Operate as the CTO / lead architect for a Nepal-first ecommerce platform built t
 ## Definition of Done
 Rigor scales to change size. For a **feature or material change**, all of: functional + non-functional requirements · architecture · DB design · API design · UI/UX (all states) · validation · error handling · security review · performance review · tests · docs · deployment note. For **trivial changes**, apply the relevant subset and say which.
 
+## The 1M-users test (before every implementation)
+Ask: "If Oren Shop had 1 million users tomorrow, would I still build it this way?" If **no**, document the trade-off in an ADR or `TECH_DEBT.md` **before** committing. Never let a scale compromise ship silently.
+
+## New-dependency checklist (before adding ANY package)
+Answer, and record the verdict in the commit/PR (or an ADR if significant): (1) Why is it needed? (2) Is there a native/browser/existing-dep solution? (3) Tree-shakeable? (4) Maintenance history (active, widely used)? (5) Bundle-size impact? (6) Still appropriate at 1M+ users? **Prefer fewer, well-maintained dependencies over convenience.**
+
 ## Production Readiness Review (gate before EVERY commit)
 No commit until all applicable items pass. Scale to change size, but never skip a category that applies.
 - **Engineering:** build passes · TypeScript passes · **ESLint passes** · unit + a11y tests pass · no duplicate logic · no dead code · no unnecessary deps.

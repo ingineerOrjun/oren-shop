@@ -5,6 +5,11 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 ## [Unreleased]
 
 ### Added
+- **Component library — Batch 4 (Feedback)** — `Badge`, `Alert` (polite/assertive by variant), `Toast` (sonner, themed), `Dialog` (modal), `Sheet` (edge drawer), `Tooltip` (Radix), `Skeleton`, `Spinner`, `EmptyState`, `ErrorState`. `Toaster` + `TooltipProvider` mounted in the root layout. New deps evaluated against the 1M-users + dependency checklist: `sonner`, `@radix-ui/react-tooltip` (both client-only, tree-shakeable, actively maintained). 103 tests passing; PRR passed; verified light + dark.
+
+### Changed
+- `MobileNav` refactored onto the new shared `Sheet` — removes duplicated drawer overlay/content logic (DRY).
+
 - **Component library — Batch 3 (Forms)** — `Input`, `Textarea`, `Label`, `Field` (accessible label/description/error wiring, `role="alert"`, auto `aria-describedby`/`aria-invalid`), `Select`, `Checkbox`, `RadioGroup`, `Switch` (Radix-based). State-library-agnostic (no react-hook-form yet). Production Readiness Review gate introduced and passed (build/types/lint/tests/a11y/visual). 78 tests passing.
 
 ### Changed

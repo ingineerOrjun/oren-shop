@@ -1,5 +1,6 @@
 import { ShoppingCart } from "lucide-react";
 
+import { FeedbackDemo } from "@/components/dev/feedback-demo";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -151,6 +152,14 @@ export default function StyleReference() {
             <Label htmlFor="promos">Send me promotions</Label>
           </div>
         </div>
+      </section>
+
+      {/* Feedback */}
+      <section className="mt-12">
+        <h2 className="mb-4 text-sm font-semibold text-muted-foreground">
+          Feedback
+        </h2>
+        <FeedbackDemo />
       </section>
 
       {/* Color */}

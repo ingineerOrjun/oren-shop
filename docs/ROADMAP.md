@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T5 — Component library (Batches 1–3 ✅ done; building 4–7) |
-| **Next task** | Batch 4 — Feedback (Badge · Alert · Toast · Modal · Drawer · Tooltip · Skeleton · Spinner · Empty · Error) |
-| **Last shipped** | Batch 3 — Input · Textarea · Label · Field · Select · Checkbox · Radio · Switch; 78 tests green; PRR passed; verified light/dark |
+| **Current task** | M0-T5 — Component library (Batches 1–4 ✅ done; building 5–7) |
+| **Next task** | Batch 5 — Ecommerce (Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist) |
+| **Last shipped** | Batch 4 — Badge · Alert · Toast · Dialog · Sheet · Tooltip · Skeleton · Spinner · Empty · Error; MobileNav refactored onto Sheet; 103 tests green; PRR passed; verified light/dark |
 | **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---
