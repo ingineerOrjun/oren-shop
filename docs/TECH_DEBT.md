@@ -4,7 +4,7 @@ Every deliberate shortcut is recorded here so debt stays visible. Priority: P1 (
 
 | ID | What was deferred | Why | Impact | Recommended fix | Priority | Status |
 |----|-------------------|-----|--------|-----------------|----------|--------|
-| TD-001 | No CI pipeline yet | Foundation still forming | Regressions can land unnoticed | GitHub Actions: typecheck + lint + build on PR | P1 | Planned (M0-T8) |
+| TD-001 | ~~No CI pipeline~~ | — | — | GitHub Actions `ci.yml`: install → lint → test:types → test → build | P1 | ✅ Resolved 2026-07-19 (M0-T8) |
 | TD-002 | Unit test runner (Vitest + RTL) live; **e2e (Playwright) still pending** | Unit covers components now; e2e needed once flows exist | Flows (cart→checkout) untested end-to-end | Add Playwright in M2 (checkout) | P2 | 🟡 Unit done 2026-07-18; e2e planned (M2) |
 | TD-003 | ~~`.gitattributes` not pinned~~ | — | — | Added `* text=auto eol=lf` | P2 | ✅ Resolved 2026-07-18 |
 | TD-004 | `sharp` not yet a direct dependency | Belongs with product images | Prod image optimization not wired | Add `sharp` + config in M1 (catalog) | P2 | Planned (M1) |
