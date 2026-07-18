@@ -2,6 +2,7 @@ import { ShoppingCart } from "lucide-react";
 
 import { CheckoutDemo } from "@/components/dev/checkout-demo";
 import { EcommerceDemo } from "@/components/dev/ecommerce-demo";
+import { ProfileDemo } from "@/components/dev/profile-demo";
 import { FeedbackDemo } from "@/components/dev/feedback-demo";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
@@ -170,6 +171,14 @@ export default function StyleReference() {
           Checkout
         </h2>
         <CheckoutDemo />
+      </section>
+
+      {/* Profile */}
+      <section className="mt-12">
+        <h2 className="mb-4 text-sm font-semibold text-muted-foreground">
+          Profile
+        </h2>
+        <ProfileDemo />
       </section>
 
       {/* Feedback */}

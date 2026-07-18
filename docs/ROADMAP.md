@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T5 — Component library (Batches 1–6 ✅ done; building 7) |
-| **Next task** | Batch 7 — Profile (Avatar · Profile Card · Order Card · Timeline · Status Badge) |
-| **Last shipped** | Batch 6 — Checkout components + `src/domain` layer (cart/coupon/payment/address, single-source math); 183 tests green; PRR passed; verified light/dark |
+| **Current task** | M0-T7 — Environment validation (zod) |
+| **Next task** | M0-T8 CI · M0-T9 Sentry · resolve blocking debt → Foundation Review |
+| **Last shipped** | **M0-T5 Component library COMPLETE** — Batch 7 (Profile) + order/user domain; 202 tests; PRR passed; verified light/dark. Fixed latent Button `asChild`/Slot + Avatar a11y bugs |
 | **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---

@@ -5,6 +5,13 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 ## [Unreleased]
 
 ### Added
+- **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
+
+### Fixed
+- `Button` `asChild` now forwards a single child to Radix `Slot` (the conditional loading spinner previously broke `asChild` usage).
+- `Avatar` no longer sets `aria-label` on a role-less span — uses `role="img"` for the initials fallback and `alt` for the image (WCAG).
+
+### Added
 - **Domain layer (`src/domain/*`)** — API-first, backend-agnostic contracts + business logic as the single source of truth: `cart` (`CartLine`, `computeCartTotals`), `coupon` (`computeCouponDiscount`), `payment` (`PAYMENT_METHODS`, COD-first), `address` (`formatAddress`). Fully unit-tested.
 - **Component library — Batch 6 (Checkout)** — `CartItem`, `CartSummary`, `CouponInput`, `OrderSummary`, `CheckoutStepper`, `PaymentMethodCard`, `AddressCard`, plus a shared `TotalsBreakdown`. All consume domain types/functions (no duplicated money math). 183 tests; PRR passed; verified light + dark.
 

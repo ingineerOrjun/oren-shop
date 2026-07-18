@@ -14,7 +14,9 @@ Each built component ships with a colocated `*.test.tsx` (unit + `jest-axe` a11y
 | 4 — Feedback | Badge · Alert · Toast · Dialog · Sheet · Tooltip · Skeleton · Spinner · Empty · Error | ✅ Done |
 | 5 — Ecommerce | Product Card · Gallery · Price · Rating · Stock/Discount Badge · Qty · Variant · Add-to-Cart · Wishlist | ✅ Done |
 | 6 — Checkout | Cart Item · Cart Summary · Coupon · Order Summary · Stepper · Payment Card · Address Card | ✅ Done |
-| 7 — Profile | Avatar · Profile Card · Order Card · Timeline · Status Badge | ⏳ Next |
+| 7 — Profile | Avatar · Profile Card · Order Card · Timeline · Status Badge | ✅ Done |
+
+**All 7 batches complete** — ~60 reusable components + domain layer (`cart`, `coupon`, `payment`, `address`, `order`, `user`) + libs (`money`). Every component: `cva`/`forwardRef` where apt, token-only, colocated unit + `jest-axe` tests, JSDoc contract.
 
 **Domain layer** (`src/domain/*`) — stable, backend-agnostic contracts + business logic (single source of truth): `cart` (`CartLine`, `computeCartTotals`), `coupon` (`computeCouponDiscount`), `payment` (`PAYMENT_METHODS`), `address` (`formatAddress`). UI components consume these; they never recompute money or couple to Prisma.
 
