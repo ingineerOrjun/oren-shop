@@ -8,9 +8,9 @@ import { PriceDisplay } from "@/components/ecommerce/price";
 import { QuantitySelector } from "@/components/ecommerce/quantity-selector";
 import { WishlistButton } from "@/components/ecommerce/wishlist-button";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "@/components/ui/toaster";
 import { VariantSelector } from "@/components/ecommerce/variant-selector";
 import { track } from "@/features/analytics";
+import { useCart } from "@/features/cart/client/cart-context";
 import { PAYMENT_METHODS } from "@/domain/payment";
 
 import type { ProductDetail } from "../domain/types";
@@ -33,6 +33,7 @@ const rest = estimateDelivery("pokhara");
  * above the CTA to answer "when / how do I pay?" before the click.
  */
 export function ProductBuyBox({ product }: { product: ProductDetail }) {
+  const { addItem } = useCart();
   const [selection, setSelection] = React.useState<OptionSelection>(() =>
     defaultSelection(product.variants),
   );
@@ -73,8 +74,26 @@ export function ProductBuyBox({ product }: { product: ProductDetail }) {
       return;
     }
     track({ name: "add_to_cart_clicked", product_id: product.id, quantity: effectiveQty, source: "pdp" });
-    // Optimistic feedback; cart persistence lands with the cart feature (TD-012).
-    toast.success(`Added ${effectiveQty} × ${product.title} to cart`);
+    // Human variant label from the current selection, in option order ("Black · M").
+    const variantLabel =
+      product.options.map((g) => selection[g.name]).filter(Boolean).join(" · ") || undefined;
+    // Optimistic add — the cart context reconciles price + stock with the server
+    // and opens the mini-cart drawer (its own feedback). Server is authoritative.
+    void addItem(
+      {
+        id: selectedVariant.id,
+        productId: product.id,
+        variantId: selectedVariant.id,
+        slug: product.slug,
+        title: product.title,
+        variantLabel,
+        imageUrl: product.images[0]?.url ?? "",
+        unitPricePaisa: priceInPaisa,
+        quantity: effectiveQty,
+        maxQuantity: available,
+      },
+      { source: "pdp" },
+    );
   };
 
   return (

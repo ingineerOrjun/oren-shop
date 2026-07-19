@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { describe, expect, it } from "vitest";
 
+import { CartProvider } from "@/features/cart/client/cart-context";
+
 import { Header } from "./header";
 
 const items = [
@@ -9,25 +11,30 @@ const items = [
   { label: "Fashion", href: "/c/fashion" },
 ];
 
+/** Header now depends on cart context (live badge + drawer trigger). */
+function renderHeader() {
+  return render(
+    <CartProvider>
+      <Header navItems={items} />
+    </CartProvider>,
+  );
+}
+
 describe("Header", () => {
   it("renders a banner landmark with the brand link", () => {
-    render(<Header navItems={items} />);
+    renderHeader();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /oren shop/i })).toHaveAttribute("href", "/");
   });
 
-  it("labels the cart with its item count", () => {
-    render(<Header navItems={items} cartCount={3} />);
-    expect(screen.getByRole("link", { name: "Cart (3)" })).toBeInTheDocument();
-  });
-
-  it("omits the count from the cart label when empty", () => {
-    render(<Header navItems={items} cartCount={0} />);
-    expect(screen.getByRole("link", { name: "Cart" })).toBeInTheDocument();
+  it("renders the cart trigger (opens the mini-cart)", () => {
+    renderHeader();
+    const cart = screen.getByRole("button", { name: /cart/i });
+    expect(cart).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("has no accessibility violations", async () => {
-    const { container } = render(<Header navItems={items} cartCount={2} />);
+    const { container } = renderHeader();
     expect((await axe(container)).violations).toHaveLength(0);
   });
 });

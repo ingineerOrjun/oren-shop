@@ -13,11 +13,11 @@
 
 | | |
 |---|---|
-| **Current milestone** | **M1 — Storefront & Discovery COMPLETE** ✅ (B1–B7 shipped; see [M1_FINAL_REVIEW.md](M1_FINAL_REVIEW.md)) |
-| **Current task** | **M1-B7 (Polish, Analytics, QA & Release Readiness) COMPLETE** ✅ — `features/analytics`, security headers, a11y/UX/perf/security review, browser QA, final review |
-| **Next task** | **M2 — Cart & Checkout** (revenue milestone). Recommended B7-follow-ups first: wire a real analytics adapter (TD-015), CSP (TD-014), Lighthouse in CI (TD-016) |
-| **Last shipped** | M1-B7 — provider-agnostic `features/analytics` (one typed `track()` + adapter + RSC-safe islands, [ADR-0008](ADR/0008-provider-agnostic-analytics.md)); 20 events verified firing in-browser; baseline security headers; pagination a11y fix; caught+fixed an RSC-boundary bug in QA; 267 tests; PRR passed (lint/typecheck/build/tests, 0 skipped); browser QA clean (Home/PDP/Search, light+dark, mobile+desktop) |
-| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up. Analytics is buffer-only until a provider adapter is wired (TD-015) |
+| **Current milestone** | **M2 — Commerce** *(in progress)* — the purchasing flow; revenue begins here |
+| **Current task** | **M2-B1 (Cart Foundation) COMPLETE** ✅ — `features/cart` (domain ops, repository, REST API, guest cookie, optimistic client, drawer + `/cart`) |
+| **Next task** | **M2-B2 — Checkout** (address → COD/Khalti → order + inventory decrement with **stock reservation + idempotency**, R-006). Then wire the analytics adapter (TD-015) |
+| **Last shipped** | M2-B1 — `features/cart` ([ADR-0009](ADR/0009-cart-foundation.md)): server-authoritative pricing/stock, httpOnly guest cart, optimistic `useCart`, mini-cart drawer + `/cart`; repo verified via `scripts/cart-smoke.ts`; 322 tests; PRR passed; browser-verified (add→persist→qty→remove, light/dark, mobile/desktop, httpOnly cookie, no console/hydration errors) |
+| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up. Cart validates against *available* stock but does not **reserve** — reservation lands with checkout (M2-B2, R-006). Analytics still buffer-only until a provider adapter is wired (TD-015) |
 
 ---
 
@@ -43,8 +43,9 @@
 **📄 Fully planned** — see [PRD_M1_CATALOG.md](PRD_M1_CATALOG.md), [M1_IMPLEMENTATION_PLAN.md](M1_IMPLEMENTATION_PLAN.md), [SEO_STRATEGY.md](SEO_STRATEGY.md), [ANALYTICS_PLAN.md](ANALYTICS_PLAN.md).
 Shipped batches: ✅ B1 data+seed+repositories · ✅ B2 Category/PLP · ✅ B3 PDP · ✅ B4 Search (FTS + pg_trgm) · ✅ B5 SEO infra · ✅ B6 Performance/Home · ✅ B7 Analytics/polish/QA/release-readiness. Decisions delivered: paginated URLs + "Load more"; COD/delivery trust block on PDP; faceted-URL indexation rules; provider-agnostic analytics (ADR-0008).
 
-### M2 — Commerce Core *(first revenue)*
+### M2 — Commerce Core *(first revenue — in progress)*
 **Goal:** customers can pay. Cart, checkout, orders, **COD + Khalti**, invoices, order emails (Resend), inventory decrement, stock reservation.
+Batches: ✅ **B1 Cart Foundation** (`features/cart` — guest cart, server-authoritative pricing/stock, optimistic client, drawer + `/cart`; [ADR-0009](ADR/0009-cart-foundation.md)) · ⏳ B2 Checkout (address → COD/Khalti → order, **stock reservation + idempotency**) · B3 Order confirmation + emails.
 
 ### M3 — Accounts
 Auth (Better Auth), profile, multiple addresses, order history, wishlist, notifications.

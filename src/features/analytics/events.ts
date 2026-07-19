@@ -38,6 +38,14 @@ export type AnalyticsEvent =
   | { name: "search_performed"; query_length: number; has_results: boolean; result_count: number }
   | { name: "search_result_clicked"; query_length: number; position: number; product_id: string }
   | { name: "search_suggestion_clicked"; query_length: number; kind: "product" | "category" | "term" }
-  | { name: "zero_results"; query_length: number };
+  | { name: "zero_results"; query_length: number }
+  // Cart (M2-B1)
+  | { name: "cart_viewed"; source: "drawer" | "page"; item_count: number }
+  | { name: "item_added"; product_id: string; variant_id: string; quantity: number; source: "pdp" | "card" | "cart" }
+  | { name: "item_removed"; variant_id: string; product_id?: string }
+  | { name: "quantity_changed"; variant_id: string; quantity: number }
+  | { name: "cart_cleared"; item_count: number }
+  | { name: "coupon_attempted"; code_length: number }
+  | { name: "checkout_started"; item_count: number; subtotal_paisa: number };
 
 export type AnalyticsEventName = AnalyticsEvent["name"];

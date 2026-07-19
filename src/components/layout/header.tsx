@@ -1,8 +1,9 @@
-import { Heart, ShoppingCart, User } from "lucide-react";
+import { Heart, User } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
 import { Container } from "@/components/ui/container";
+import { CartTrigger } from "@/features/cart/components/cart-trigger";
 import { SearchAutocomplete } from "@/features/search/components/search-autocomplete";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -17,15 +18,15 @@ import type { NavItem } from "./nav-types";
  * Purpose: persistent shell for brand, navigation, search, and account/cart
  * actions. Sticky at the top; collapses to a hamburger + logo + cart on mobile.
  *
- * Props: navItems, currentPath, cartCount, brandHref. States: the cart action
- *   shows a live count badge. A11y: <header> landmark; icon actions are
- *   labelled links; mobile uses a focus-trapped drawer (MobileNav).
+ * Props: navItems, currentPath, brandHref. The cart action ({@link CartTrigger})
+ *   shows a live item-count badge from cart context and opens the mini-cart
+ *   drawer. A11y: <header> landmark; icon actions are labelled; mobile uses a
+ *   focus-trapped drawer (MobileNav).
  * Responsive: desktop shows inline nav + search; < lg shows hamburger + compact search.
  */
 export interface HeaderProps {
   navItems: NavItem[];
   currentPath?: string;
-  cartCount?: number;
   brandHref?: string;
 }
 
@@ -33,33 +34,23 @@ function IconAction({
   href,
   label,
   children,
-  badge,
 }: {
   href: string;
   label: string;
   children: React.ReactNode;
-  badge?: number;
 }) {
   return (
     <Link
       href={href}
-      aria-label={badge ? `${label} (${badge})` : label}
-      className="relative inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={label}
+      className="inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
-      {badge != null && badge > 0 && (
-        <span
-          aria-hidden="true"
-          className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground"
-        >
-          {badge > 99 ? "99+" : badge}
-        </span>
-      )}
     </Link>
   );
 }
 
-export function Header({ navItems, currentPath, cartCount = 0, brandHref = "/" }: HeaderProps) {
+export function Header({ navItems, currentPath, brandHref = "/" }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
       <Container>
@@ -91,9 +82,7 @@ export function Header({ navItems, currentPath, cartCount = 0, brandHref = "/" }
             <IconAction href="/wishlist" label="Wishlist">
               <Heart className="size-5" />
             </IconAction>
-            <IconAction href="/cart" label="Cart" badge={cartCount}>
-              <ShoppingCart className="size-5" />
-            </IconAction>
+            <CartTrigger />
             <ThemeToggle />
           </div>
         </div>

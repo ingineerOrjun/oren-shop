@@ -27,12 +27,16 @@ function readHistory(): ProductListItem[] {
 }
 
 /**
- * RecentlyViewed — records the current product to localStorage and shows the
- * previously-viewed ones. Reads via useSyncExternalStore (no hydration mismatch,
- * client-only); records the current product in a write-only effect. Renders
- * nothing until there's history, so there's no layout shift on first visit.
+ * RecentlyViewed — shows previously-viewed products from localStorage, and
+ * (on the PDP) records the current product into that history.
+ *
+ * Reads via useSyncExternalStore (no hydration mismatch, client-only). When
+ * `current` is provided it also records it in a write-only effect (PDP usage).
+ * Omit `current` for a read-only surface — e.g. the cart page — where nothing
+ * should be recorded. Renders nothing until there's history, so there's no
+ * layout shift on first visit.
  */
-export function RecentlyViewed({ current }: { current: ProductListItem }) {
+export function RecentlyViewed({ current }: { current?: ProductListItem }) {
   const history = React.useSyncExternalStore(
     () => () => {},
     readHistory,
@@ -40,11 +44,12 @@ export function RecentlyViewed({ current }: { current: ProductListItem }) {
   );
 
   const items = React.useMemo(
-    () => history.filter((p) => p.id !== current.id).slice(0, 4),
-    [history, current.id],
+    () => history.filter((p) => p.id !== current?.id).slice(0, 4),
+    [history, current?.id],
   );
 
   React.useEffect(() => {
+    if (!current) return; // read-only mode: don't record
     const next = [current, ...readHistory().filter((p) => p.id !== current.id)].slice(0, MAX);
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
