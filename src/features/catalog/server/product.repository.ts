@@ -1,14 +1,16 @@
+import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 
-import type { ProductDetail, ProductListItem } from "../domain/types";
+import type { ProductDetail } from "../domain/types";
+import type { CatalogFacets, ProductListParams, ProductListResult } from "../types";
+import type { ProductSort } from "../validation/schemas";
 import { toProductDetail, toProductListItem } from "./mappers";
 
 /**
  * Product repository — the ONLY place catalog reads products from Prisma.
  * Returns domain types (never Prisma models). Server Actions / routes call these.
- *
- * B1 supports detail + newest-first listing by category/brand. Faceted
- * filtering and price sorting are added in B2 (Category Pages).
+ * Listing sorts/filters on denormalized Product fields (min price, in-stock) —
+ * no variant loading (TD-011 resolved).
  */
 
 const LIST_SELECT = {
@@ -18,10 +20,9 @@ const LIST_SELECT = {
   brand: { select: { name: true } },
   category: { select: { slug: true } },
   images: { orderBy: { position: "asc" }, take: 1, select: { url: true, alt: true } },
-  variants: {
-    where: { deletedAt: null },
-    select: { priceInPaisa: true, compareAtPriceInPaisa: true, stockOnHand: true, stockReserved: true },
-  },
+  minPriceInPaisa: true,
+  minCompareAtPaisa: true,
+  inStock: true,
 } as const;
 
 const DETAIL_SELECT = {
@@ -52,36 +53,51 @@ const DETAIL_SELECT = {
   },
 } as const;
 
-export interface ProductListResult {
-  items: ProductListItem[];
-  total: number;
-  page: number;
-  perPage: number;
+const ACTIVE = { status: "ACTIVE", deletedAt: null } as const;
+
+function orderFor(sort: ProductSort): Prisma.ProductOrderByWithRelationInput {
+  switch (sort) {
+    case "price_asc":
+      return { minPriceInPaisa: { sort: "asc", nulls: "last" } };
+    case "price_desc":
+      return { minPriceInPaisa: { sort: "desc", nulls: "last" } };
+    case "newest":
+    case "relevance":
+    case "rating": // rating denormalization lands with reviews (M5); newest for now
+    default:
+      return { publishedAt: "desc" };
+  }
 }
 
-const ACTIVE = { status: "ACTIVE", deletedAt: null } as const;
+function buildWhere(params: ProductListParams) {
+  const { categoryIds, brandSlugs, minPriceInPaisa, maxPriceInPaisa, inStockOnly } = params;
+  return {
+    ...ACTIVE,
+    ...(categoryIds ? { categoryId: { in: categoryIds } } : {}),
+    ...(brandSlugs && brandSlugs.length ? { brand: { slug: { in: brandSlugs } } } : {}),
+    ...(inStockOnly ? { inStock: true } : {}),
+    ...(minPriceInPaisa != null || maxPriceInPaisa != null
+      ? { minPriceInPaisa: { gte: minPriceInPaisa, lte: maxPriceInPaisa } }
+      : {}),
+  };
+}
 
 export const productRepository = {
   /** Published product by slug, or null. */
   async getBySlug(slug: string): Promise<ProductDetail | null> {
-    const row = await db.product.findFirst({
-      where: { slug, ...ACTIVE },
-      select: DETAIL_SELECT,
-    });
+    const row = await db.product.findFirst({ where: { slug, ...ACTIVE }, select: DETAIL_SELECT });
     return row ? toProductDetail(row) : null;
   },
 
-  /** Newest published products in a category (by slug), paginated. */
-  async listByCategory(
-    categorySlug: string,
-    { page = 1, perPage = 24 }: { page?: number; perPage?: number } = {},
-  ): Promise<ProductListResult> {
-    const where = { ...ACTIVE, category: { slug: categorySlug } };
+  /** Faceted, sorted, paginated product listing (the PLP query). */
+  async list(params: ProductListParams = {}): Promise<ProductListResult> {
+    const { sort = "newest", page = 1, perPage = 24 } = params;
+    const where = buildWhere(params);
     const [rows, total] = await Promise.all([
       db.product.findMany({
         where,
         select: LIST_SELECT,
-        orderBy: { publishedAt: "desc" },
+        orderBy: orderFor(sort),
         skip: (page - 1) * perPage,
         take: perPage,
       }),
@@ -90,18 +106,37 @@ export const productRepository = {
     return { items: rows.map(toProductListItem), total, page, perPage };
   },
 
-  /** Newest published products across the whole catalog. */
-  async listNewest({ page = 1, perPage = 24 }: { page?: number; perPage?: number } = {}): Promise<ProductListResult> {
-    const [rows, total] = await Promise.all([
-      db.product.findMany({
-        where: ACTIVE,
-        select: LIST_SELECT,
-        orderBy: { publishedAt: "desc" },
-        skip: (page - 1) * perPage,
-        take: perPage,
-      }),
-      db.product.count({ where: ACTIVE }),
+  /** Newest published products across the catalog (home strips, etc.). */
+  async listNewest(opts: { page?: number; perPage?: number } = {}): Promise<ProductListResult> {
+    return this.list({ ...opts, sort: "newest" });
+  },
+
+  /**
+   * Facets for a category scope: available brands (with counts) and the price
+   * range. Computed over the category scope only (ignores the active brand/price
+   * filter) so users can widen their selection.
+   */
+  async getFacets(categoryIds?: string[]): Promise<CatalogFacets> {
+    const where = { ...ACTIVE, ...(categoryIds ? { categoryId: { in: categoryIds } } : {}) };
+
+    const [brandGroups, priceAgg] = await Promise.all([
+      db.product.groupBy({ by: ["brandId"], where, _count: { _all: true } }),
+      db.product.aggregate({ where, _min: { minPriceInPaisa: true }, _max: { minPriceInPaisa: true } }),
     ]);
-    return { items: rows.map(toProductListItem), total, page, perPage };
+
+    const brandIds = brandGroups.map((g) => g.brandId).filter((id): id is string => id != null);
+    const brands = await db.brand.findMany({
+      where: { id: { in: brandIds } },
+      select: { id: true, slug: true, name: true },
+    });
+    const countById = new Map(brandGroups.map((g) => [g.brandId, g._count._all]));
+
+    return {
+      brands: brands
+        .map((b) => ({ slug: b.slug, name: b.name, count: countById.get(b.id) ?? 0 }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      priceMinPaisa: priceAgg._min.minPriceInPaisa ?? 0,
+      priceMaxPaisa: priceAgg._max.minPriceInPaisa ?? 0,
+    };
   },
 };

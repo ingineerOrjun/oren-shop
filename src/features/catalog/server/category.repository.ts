@@ -19,6 +19,16 @@ const NODE_SELECT = {
 
 const notDeleted = { deletedAt: null } as const;
 
+/** Category resolved for a PLP: the node, its breadcrumb trail, subtree, children. */
+export interface ResolvedCategory {
+  node: CategoryNode;
+  /** Root → this category, for breadcrumbs. */
+  ancestry: { slug: string; name: string }[];
+  /** This category + all descendants — for "products in this category (or under it)". */
+  descendantIds: string[];
+  children: CategoryNode[];
+}
+
 export const categoryRepository = {
   /** Root categories with their immediate children, ordered by position. */
   async getTree(): Promise<CategoryNode[]> {
@@ -43,5 +53,53 @@ export const categoryRepository = {
       },
     });
     return row ? toCategoryNode(row) : null;
+  },
+
+  /**
+   * Resolve a category slug into everything a PLP needs (breadcrumb, subtree ids,
+   * children) in one pass. Returns null if the slug doesn't exist.
+   */
+  async resolve(slug: string): Promise<ResolvedCategory | null> {
+    const all = await db.category.findMany({
+      where: notDeleted,
+      orderBy: { position: "asc" },
+      select: { ...NODE_SELECT, position: true },
+    });
+
+    const byId = new Map(all.map((c) => [c.id, c]));
+    const target = all.find((c) => c.slug === slug);
+    if (!target) return null;
+
+    // Ancestry (root → target)
+    const ancestry: { slug: string; name: string }[] = [];
+    let cursor: (typeof all)[number] | undefined = target;
+    while (cursor) {
+      ancestry.unshift({ slug: cursor.slug, name: cursor.name });
+      cursor = cursor.parentId ? byId.get(cursor.parentId) : undefined;
+    }
+
+    // Descendants (BFS)
+    const childrenByParent = new Map<string, typeof all>();
+    for (const c of all) {
+      if (c.parentId) {
+        const list = childrenByParent.get(c.parentId) ?? [];
+        list.push(c);
+        childrenByParent.set(c.parentId, list);
+      }
+    }
+    const descendantIds: string[] = [];
+    const stack = [target.id];
+    while (stack.length) {
+      const id = stack.pop()!;
+      descendantIds.push(id);
+      for (const child of childrenByParent.get(id) ?? []) stack.push(child.id);
+    }
+
+    return {
+      node: toCategoryNode(target),
+      ancestry,
+      descendantIds,
+      children: (childrenByParent.get(target.id) ?? []).map(toCategoryNode),
+    };
   },
 };

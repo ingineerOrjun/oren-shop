@@ -1,0 +1,52 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import * as React from "react";
+
+import { buildCatalogHref, type CatalogFilterState } from "../lib/url";
+
+/**
+ * CatalogPagination — SSR page navigation via real URLs (crawlable, shareable).
+ * Server component; a client "Load more" enhancement can layer on later (B6).
+ */
+export function CatalogPagination({
+  basePath,
+  state,
+  totalPages,
+}: {
+  basePath: string;
+  state: CatalogFilterState;
+  totalPages: number;
+}) {
+  if (totalPages <= 1) return null;
+  const { page } = state;
+  const hasPrev = page > 1;
+  const hasNext = page < totalPages;
+
+  const linkCls =
+    "inline-flex h-10 items-center gap-1 rounded-[10px] border border-input px-4 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const disabledCls = "pointer-events-none opacity-50";
+
+  return (
+    <nav aria-label="Pagination" className="flex items-center justify-between">
+      <Link
+        href={buildCatalogHref(basePath, { ...state, page: page - 1 })}
+        className={`${linkCls} ${hasPrev ? "" : disabledCls}`}
+        aria-disabled={!hasPrev}
+        rel="prev"
+      >
+        <ChevronLeft className="size-4" /> Previous
+      </Link>
+      <span className="text-sm text-muted-foreground" aria-current="page">
+        Page {page} of {totalPages}
+      </span>
+      <Link
+        href={buildCatalogHref(basePath, { ...state, page: page + 1 })}
+        className={`${linkCls} ${hasNext ? "" : disabledCls}`}
+        aria-disabled={!hasNext}
+        rel="next"
+      >
+        Next <ChevronRight className="size-4" />
+      </Link>
+    </nav>
+  );
+}

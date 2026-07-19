@@ -14,8 +14,15 @@ async function main() {
   const p = newest.items[0];
   if (p) console.log(`  e.g. "${p.title}" — price ${p.priceInPaisa} paisa, inStock=${p.inStock}, img=${p.imageUrl.slice(0, 40)}...`);
 
-  const byCat = await productRepository.listByCategory("audio", { perPage: 10 });
-  console.log(`category "audio": ${byCat.total} products`);
+  const audio = await categoryRepository.resolve("audio");
+  const byCat = await productRepository.list({ categoryIds: audio?.descendantIds, perPage: 10, sort: "price_asc" });
+  console.log(`category "audio": ${byCat.total} products (price_asc, first=${byCat.items[0]?.priceInPaisa})`);
+  const facets = await productRepository.getFacets(audio?.descendantIds);
+  console.log(`  facets: brands=[${facets.brands.map((b) => `${b.name}:${b.count}`).join(", ")}], price ${facets.priceMinPaisa}-${facets.priceMaxPaisa}`);
+
+  const elec = await categoryRepository.resolve("electronics");
+  const elecList = await productRepository.list({ categoryIds: elec?.descendantIds, perPage: 50 });
+  console.log(`category "electronics" (subtree): ${elecList.total} products; breadcrumb=${elec?.ancestry.map((a) => a.name).join(" > ")}`);
 
   const detail = await productRepository.getBySlug("technova-smartphone-x1");
   console.log(`detail "${detail?.title}": ${detail?.variants.length} variants, ${detail?.options.length} option groups, price from ${detail?.priceInPaisa}`);

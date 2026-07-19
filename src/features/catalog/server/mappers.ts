@@ -40,7 +40,10 @@ export interface ProductListRow {
   brand: { name: string } | null;
   category: { slug: string } | null;
   images: { url: string; alt: string | null }[];
-  variants: VariantRow[];
+  // Denormalized aggregates (see domain/aggregates.ts) — no variant loading.
+  minPriceInPaisa: number | null;
+  minCompareAtPaisa: number | null;
+  inStock: boolean;
 }
 
 export interface ProductDetailRow {
@@ -74,12 +77,6 @@ export interface BrandRow {
 
 // ── Mappers ──────────────────────────────────────────────────────────────────
 export function toProductListItem(row: ProductListRow): ProductListItem {
-  const price = lowestVariantPrice(
-    row.variants.map((v) => ({
-      priceInPaisa: v.priceInPaisa,
-      compareAtPaisa: v.compareAtPriceInPaisa ?? undefined,
-    })),
-  );
   const firstImage = row.images[0];
 
   return {
@@ -88,11 +85,11 @@ export function toProductListItem(row: ProductListRow): ProductListItem {
     title: row.title,
     imageUrl: firstImage?.url ?? PLACEHOLDER_IMAGE,
     imageAlt: firstImage?.alt ?? row.title,
-    priceInPaisa: price.priceInPaisa,
-    compareAtPaisa: price.compareAtPaisa,
+    priceInPaisa: row.minPriceInPaisa ?? 0,
+    compareAtPaisa: row.minCompareAtPaisa ?? undefined,
     brandName: row.brand?.name,
     categorySlug: row.category?.slug,
-    inStock: isProductInStock(row.variants),
+    inStock: row.inStock,
   };
 }
 

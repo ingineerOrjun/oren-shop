@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | **M1-B1 (Catalog Foundation) COMPLETE** ✅ — feature module + repositories + seeded catalog |
-| **Next task** | **M1-B2** — Category Pages (`/c/[...slug]`, faceted filters + price sort, PLP, states, JSON-LD) |
-| **Last shipped** | M1-B1 — `features/catalog` + `features/inventory` (domain, repositories, mappers, validation, barrels); catalog-index migration; seed (6 brands / 25 products / 55 variants / 34 images); repositories verified live; 224 tests; PRR passed |
+| **Current task** | **M1-B2 (Category Pages) COMPLETE** ✅ — `/c/[...slug]` PLP live with faceted filters + sort |
+| **Next task** | **M1-B3** — Product Detail Page (`/p/[slug]`, gallery, variant selection, buy box, delivery/COD, JSON-LD) |
+| **Last shipped** | M1-B2 — `/c/[...slug]` PLP: category-subtree resolve, faceted filters (brand/price/in-stock) + sort + SSR pagination, URL-synced, states, ItemList/Breadcrumb JSON-LD; TD-011 resolved (denormalized aggregates); 227 tests; PRR passed; verified light/dark/mobile |
 | **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up |
 
 ---

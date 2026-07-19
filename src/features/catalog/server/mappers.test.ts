@@ -18,25 +18,24 @@ const listRow: ProductListRow = {
   brand: { name: "TechNova" },
   category: { slug: "audio" },
   images: [{ url: "https://img/x.jpg", alt: null }],
-  variants: [
-    { priceInPaisa: 499900, compareAtPriceInPaisa: 699900, stockOnHand: 5, stockReserved: 1 },
-    { priceInPaisa: 459900, compareAtPriceInPaisa: null, stockOnHand: 0, stockReserved: 0 },
-  ],
+  minPriceInPaisa: 459900,
+  minCompareAtPaisa: null,
+  inStock: true,
 };
 
 describe("toProductListItem", () => {
-  it("derives the lowest price, image, brand, and stock", () => {
-    const item = toProductListItem(listRow);
+  it("uses the denormalized price, image, brand, and stock", () => {
+    const item = toProductListItem({ ...listRow, minCompareAtPaisa: 599900 });
     expect(item).toMatchObject({
       id: "p1",
       slug: "earbuds",
       title: "Earbuds Pro",
-      priceInPaisa: 459900, // cheapest variant
+      priceInPaisa: 459900,
+      compareAtPaisa: 599900,
       brandName: "TechNova",
       categorySlug: "audio",
-      inStock: true, // first variant has availability
+      inStock: true,
     });
-    expect(item.compareAtPaisa).toBeUndefined(); // cheapest variant has no compare-at
     expect(item.imageUrl).toBe("https://img/x.jpg");
     expect(item.imageAlt).toBe("Earbuds Pro"); // falls back to title
   });
@@ -46,12 +45,10 @@ describe("toProductListItem", () => {
     expect(item.imageUrl).toContain("placeholder");
   });
 
-  it("is out of stock when no variant has availability", () => {
-    const item = toProductListItem({
-      ...listRow,
-      variants: [{ priceInPaisa: 1000, compareAtPriceInPaisa: null, stockOnHand: 2, stockReserved: 2 }],
-    });
+  it("reflects out-of-stock and missing price safely", () => {
+    const item = toProductListItem({ ...listRow, inStock: false, minPriceInPaisa: null });
     expect(item.inStock).toBe(false);
+    expect(item.priceInPaisa).toBe(0);
   });
 });
 

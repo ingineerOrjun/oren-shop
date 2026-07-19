@@ -145,10 +145,16 @@ async function seedCatalog(vendorId: string) {
     const brandId = brandBySlug.get(p.brand);
     if (!categoryId || !brandId) throw new Error(`Missing category/brand for ${p.slug}`);
 
+    // Denormalized aggregates (all seed variants share base price/stock).
+    const aggregates = {
+      minPriceInPaisa: p.basePricePaisa,
+      minCompareAtPaisa: p.compareAtPaisa ?? null,
+      inStock: p.stockPerVariant > 0,
+    };
     const product = await db.product.upsert({
       where: { slug: p.slug },
-      update: { title: p.title, description: p.description, categoryId, brandId, status: "ACTIVE", publishedAt: new Date(2026, 6, 1) },
-      create: { slug: p.slug, title: p.title, description: p.description, vendorId, categoryId, brandId, status: "ACTIVE", publishedAt: new Date(2026, 6, 1) },
+      update: { title: p.title, description: p.description, categoryId, brandId, status: "ACTIVE", publishedAt: new Date(2026, 6, 1), ...aggregates },
+      create: { slug: p.slug, title: p.title, description: p.description, vendorId, categoryId, brandId, status: "ACTIVE", publishedAt: new Date(2026, 6, 1), ...aggregates },
     });
 
     // Idempotent re-seed of this product's children.

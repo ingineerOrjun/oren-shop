@@ -8,6 +8,9 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 - **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
 
 ### Added
+- **M1-B2 — Category Pages** — `/c/[...slug]` PLP (SSR): category-subtree resolution + breadcrumb ancestry, faceted filters (brand/price/in-stock) and sort (newest/price) synced to the URL, SSR pagination, active-filter chips, mobile filters sheet, skeleton/empty/no-results states, `ItemList` + `BreadcrumbList` JSON-LD (via safe `<JsonLd>`). **Resolves TD-011** — denormalized `minPriceInPaisa`/`minCompareAtPaisa`/`inStock` on Product (`recomputeProductAggregates`) enable price sort/filter without loading variants. 227 tests; PRR passed; verified light/dark/mobile.
+
+### Added
 - **M1-B1 — Catalog Foundation** — feature-driven modular monolith (ADR-0007). New `src/features/catalog` (domain contracts, `pricing`/`delivery` logic, `product`/`category`/`brand` repositories mapping Prisma→domain, zod query validation, barrel) and `src/features/inventory` (availability logic). Catalog-index migration (category PLP, listing, price). Seed extended: 6 brands, 25 products, 55 variants, 34 images, inventory movements. Repositories verified live (`scripts/catalog-smoke.ts`). Repositories are the only Prisma consumers. 224 tests; PRR passed.
 - **M1 Phase 0 — DB infrastructure verified** — initial Prisma migration (`init`) applied + seeded; verification script (`pnpm db:verify`) confirms 27 tables, 28 PK / 36 FK / 46 unique indexes (87 total), Prisma client relation + self-relation queries. Documented in `DB_VERIFICATION.md`. Prisma Studio validated sample data.
 

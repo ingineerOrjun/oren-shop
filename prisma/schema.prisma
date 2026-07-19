@@ -270,6 +270,12 @@ model Product {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
+  // Denormalized read-model fields, maintained from variants (recomputeProductAggregates).
+  // Enable efficient price sort/filter + in-stock filter without loading all variants (TD-011).
+  minPriceInPaisa   Int?
+  minCompareAtPaisa Int?
+  inStock           Boolean @default(false)
+
   vendor     Vendor           @relation(fields: [vendorId], references: [id])
   category   Category?        @relation(fields: [categoryId], references: [id])
   brand      Brand?           @relation(fields: [brandId], references: [id])
@@ -284,6 +290,7 @@ model Product {
   @@index([categoryId, status]) // category PLP (leftmost prefix also serves categoryId)
   @@index([brandId])
   @@index([status, publishedAt]) // active listing, newest-first
+  @@index([status, minPriceInPaisa]) // price sort/filter (TD-011)
   @@index([deletedAt])
 }
 
