@@ -14,10 +14,10 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | M0-T7 — Environment validation (zod) |
-| **Next task** | M0-T8 CI · M0-T9 Sentry · resolve blocking debt → Foundation Review |
-| **Last shipped** | **M0-T5 Component library COMPLETE** — Batch 7 (Profile) + order/user domain; 202 tests; PRR passed; verified light/dark. Fixed latent Button `asChild`/Slot + Avatar a11y bugs |
-| **Open blocker** | M0-T4 initial migration still pending a live DB: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
+| **Current task** | **M0 COMPLETE** — [Foundation Review](FOUNDATION_REVIEW.md) produced (score 90/100, **GO to M1 with 1 condition**); awaiting explicit approval |
+| **Next task** | (on approval) M1-B1 step 1: run DB migration + seed, then catalog repositories |
+| **Last shipped** | M0-T7 env validation · M0-T8 CI · M0-T9 Sentry; TD-001/003/005/008 resolved; 207 tests; PRR passed |
+| **Open condition** | DB migration runtime-unverified — Docker Desktop daemon down in this env. Run when Docker is up: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
 
 ---
 
