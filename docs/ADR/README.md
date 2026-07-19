@@ -13,3 +13,4 @@ Use `TEMPLATE.md` for new records. Number sequentially. Log each in `../DECISION
 | [0004](0004-nepal-first-commerce.md) | Nepal-first commerce assumptions | Accepted |
 | [0005](0005-postgres-fts-first.md) | Postgres full-text search before Meilisearch | Accepted |
 | [0006](0006-design-system-foundation.md) | Design system foundation (Quiet Premium Minimalism, orange, Inter) | Accepted |
+| [0007](0007-feature-driven-modular-monolith.md) | Feature-driven modular monolith (features own their layers; repositories only Prisma consumers) | Accepted |

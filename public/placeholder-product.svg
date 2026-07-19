@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500" role="img" aria-label="No image available">
+  <rect width="400" height="500" fill="#f4f4f5"/>
+  <path d="M150 210h100a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10H150a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10z" fill="#e4e4e7"/>
+  <circle cx="175" cy="235" r="10" fill="#d4d4d8"/>
+  <path d="M150 285l28-28 22 22 30-30 20 20v21a10 10 0 0 1-10 10H150z" fill="#d4d4d8"/>
+</svg>

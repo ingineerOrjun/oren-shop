@@ -20,6 +20,11 @@ Rigor scales to change size. For a **feature or material change**, all of: funct
 ## The 1M-users test (before every implementation)
 Ask: "If Oren Shop had 1 million users tomorrow, would I still build it this way?" If **no**, document the trade-off in an ADR or `TECH_DEBT.md` **before** committing. Never let a scale compromise ship silently.
 
+## Feature-driven modular monolith (from M1)
+Organize by **business capability**, not technical layer. Each feature (`src/features/<name>/`) owns its `server/` (repositories, actions), `domain/`, `components/`, `hooks/`, `lib/`, `types/`, `validation/`, `tests/`, and exposes a **clean public API via `index.ts`** — other features import only through the barrel. `src/features/shared/` (and the shared design system in `src/components/ui`) hold genuinely cross-feature code only; **never a generic `utils` dumping ground**.
+- **Dependency direction:** UI → Feature Domain → Infrastructure. Never the reverse.
+- **Repositories are the only layer that touches Prisma.** Server Actions and route handlers consume repositories, never Prisma directly. Repositories map Prisma models → domain types at the boundary.
+
 ## API-first domain components
 Before implementing any cart/checkout/order/account/ecommerce component, define its **data contract** as a stable domain type. Components must work with mock data, REST, Server Actions, and a future GraphQL layer. **Never couple a UI component to a Prisma model or DB schema** — depend on domain types in `src/domain/*` and map at the boundary so the backend can evolve independently.
 

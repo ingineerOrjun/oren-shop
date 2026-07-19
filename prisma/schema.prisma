@@ -281,9 +281,9 @@ model Product {
   orderItems OrderItem[]
 
   @@index([vendorId])
-  @@index([categoryId])
+  @@index([categoryId, status]) // category PLP (leftmost prefix also serves categoryId)
   @@index([brandId])
-  @@index([status])
+  @@index([status, publishedAt]) // active listing, newest-first
   @@index([deletedAt])
 }
 
@@ -341,6 +341,7 @@ model ProductVariant {
 
   @@index([productId])
   @@index([vendorId])
+  @@index([priceInPaisa]) // price filter/sort
   @@index([deletedAt])
 }
 
