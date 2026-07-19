@@ -8,6 +8,12 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 - **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
 
 ### Added
+- **M1 Phase 0 — DB infrastructure verified** — initial Prisma migration (`init`) applied + seeded; verification script (`pnpm db:verify`) confirms 27 tables, 28 PK / 36 FK / 46 unique indexes (87 total), Prisma client relation + self-relation queries. Documented in `DB_VERIFICATION.md`. Prisma Studio validated sample data.
+
+### Fixed
+- `prisma/seed.ts` now loads `.env` (`import "dotenv/config"`) — it previously connected with no password when run standalone.
+
+### Added
 - **Error monitoring (M0-T9)** — `@sentry/nextjs` wired for server, edge, and client via `instrumentation.ts` / `instrumentation-client.ts` + `withSentryConfig`, with `onRequestError`/`onRouterTransitionStart` hooks. Gated on `SENTRY_DSN` (no-op until set). Resolves TD-006.
 - **CI pipeline (M0-T8)** — GitHub Actions `ci.yml` runs install (frozen lockfile) → lint → type-check → unit/a11y tests → production build on every push/PR to main/master. `packageManager` pinned. Resolves TD-001.
 - **Environment validation (M0-T7)** — `src/lib/env.ts` (zod-validated server env, typed `env`), validated at boot via `src/instrumentation.ts`. `db.ts` now uses `env.DATABASE_URL`. Resolves TD-005, TD-008.

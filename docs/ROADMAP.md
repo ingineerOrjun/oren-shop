@@ -14,10 +14,10 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | **M0 COMPLETE** — [Foundation Review](FOUNDATION_REVIEW.md) produced (score 90/100, **GO to M1 with 1 condition**); awaiting explicit approval |
-| **Next task** | (on approval) M1-B1 step 1: run DB migration + seed, then catalog repositories |
-| **Last shipped** | M0-T7 env validation · M0-T8 CI · M0-T9 Sentry; TD-001/003/005/008 resolved; 207 tests; PRR passed |
-| **Open condition** | DB migration runtime-unverified — Docker Desktop daemon down in this env. Run when Docker is up: `pnpm db:up && pnpm db:migrate --name init && pnpm db:seed` |
+| **Current task** | **M1 Phase 0 (Infra Verification) COMPLETE** ✅ — DB migrated, seeded, verified ([DB_VERIFICATION.md](DB_VERIFICATION.md)) |
+| **Next task** | **M1-B1** — Database & Catalog Foundation (schema extend + `features/catalog/server` repositories → domain types) |
+| **Last shipped** | Phase 0 — `init` migration applied, seed (18 perms/3 roles/1 admin/1 vendor/14 categories), 27 tables/36 FK/87 indexes verified; fixed seed env-loading + granted CREATEDB |
+| **Note** | DB runs on native Postgres `:5432` (isolated `oren_shop`) this session — Docker was down; revert `.env` to `:5544` when Docker is available |
 
 ---
 
