@@ -56,6 +56,28 @@ export const categoryRepository = {
   },
 
   /**
+   * All categories as full URL paths (e.g. "electronics/audio") + last-modified,
+   * for the sitemap. Paths are built from the flat list (handles nesting).
+   */
+  async listSitemapEntries(): Promise<{ path: string; updatedAt: Date }[]> {
+    const all = await db.category.findMany({
+      where: notDeleted,
+      select: { id: true, slug: true, parentId: true, updatedAt: true },
+    });
+    const byId = new Map(all.map((c) => [c.id, c]));
+    const pathOf = (c: (typeof all)[number]): string => {
+      const segments: string[] = [];
+      let cursor: (typeof all)[number] | undefined = c;
+      while (cursor) {
+        segments.unshift(cursor.slug);
+        cursor = cursor.parentId ? byId.get(cursor.parentId) : undefined;
+      }
+      return segments.join("/");
+    };
+    return all.map((c) => ({ path: pathOf(c), updatedAt: c.updatedAt }));
+  },
+
+  /**
    * Resolve a category slug into everything a PLP needs (breadcrumb, subtree ids,
    * children) in one pass. Returns null if the slug doesn't exist.
    */

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { JsonLd } from "@/components/seo/json-ld";
 import { ProductGallery } from "@/components/ecommerce/product-gallery";
 import { Rating } from "@/components/ecommerce/rating";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -9,35 +8,24 @@ import { Container } from "@/components/ui/container";
 import { CatalogProductGrid } from "@/features/catalog/components/catalog-product-grid";
 import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
 import { RecentlyViewed } from "@/features/catalog/components/recently-viewed";
+import { categoryRepository, productRepository, type ProductListItem } from "@/features/catalog";
 import {
   breadcrumbListLd,
-  categoryRepository,
+  generateProductMetadata,
+  JsonLd,
   productLd,
-  productRepository,
-  type ProductListItem,
-} from "@/features/catalog";
+  SITE_URL,
+} from "@/features/seo";
 
-const SITE = process.env.NEXT_PUBLIC_APP_URL ?? "https://orenshop.com";
+const SITE = SITE_URL;
 
 type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const product = await productRepository.getBySlug(slug);
-  if (!product) return { title: "Product not found" };
-  const brand = product.brand ? ` — ${product.brand.name}` : "";
-  return {
-    title: `${product.title}${brand}`,
-    description:
-      product.description ??
-      `Buy ${product.title} at Oren Shop. Cash on delivery across Nepal, genuine products.`,
-    alternates: { canonical: `/p/${product.slug}` },
-    openGraph: {
-      title: product.title,
-      images: product.images[0] ? [{ url: product.images[0].url }] : undefined,
-      type: "website",
-    },
-  };
+  if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
+  return generateProductMetadata(product);
 }
 
 export default async function ProductPage({ params }: { params: Params }) {

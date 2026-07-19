@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { footerNav, mainNav } from "@/config/nav";
+import { JsonLd, organizationLd, SITE_URL, websiteLd } from "@/features/seo";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,8 +17,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  // Resolves relative canonical/OG URLs from the metadata builders to absolute.
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Oren Shop",
+    default: "Oren Shop — Online shopping in Nepal",
     template: "%s · Oren Shop",
   },
   description:
@@ -34,6 +37,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <JsonLd data={[organizationLd(), websiteLd()]} />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

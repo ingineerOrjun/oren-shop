@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CatalogProductGrid } from "@/features/catalog/components/catalog-product-grid";
 import { searchParamsSchema, searchRepository } from "@/features/search";
 import { POPULAR_SEARCHES } from "@/features/search/lib/recent";
+import { generateSearchMetadata } from "@/features/seo";
 
 const PER_PAGE = 24;
 
@@ -14,11 +15,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const sp = await searchParams;
   const { q } = searchParamsSchema.parse({ q: sp.q, page: sp.page });
-  return {
-    title: q ? `Search: ${q}` : "Search",
-    // Search results are thin/duplicate — keep them out of the index (SEO plan).
-    robots: { index: false, follow: true },
-  };
+  return generateSearchMetadata(q);
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {

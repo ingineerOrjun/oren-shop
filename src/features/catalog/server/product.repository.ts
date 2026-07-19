@@ -122,6 +122,15 @@ export const productRepository = {
     return ids.map((id) => byId.get(id)).filter((x): x is ProductListItem => x != null);
   },
 
+  /** All active product slugs + last-modified, for the sitemap. */
+  async listSlugsForSitemap(): Promise<{ slug: string; updatedAt: Date }[]> {
+    return db.product.findMany({
+      where: ACTIVE,
+      select: { slug: true, updatedAt: true },
+      orderBy: { publishedAt: "desc" },
+    });
+  },
+
   /** Related products in the same category, excluding the current one. */
   async listRelated(categoryId: string, excludeProductId: string, limit = 6) {
     const rows = await db.product.findMany({

@@ -20,3 +20,4 @@ Chronological one-line record of significant decisions. Deep ones link to an ADR
 | 2026-07-19 | **Feature-driven modular monolith** (`src/features/*`); repositories are the only Prisma consumers; deps flow UI→domain→infra | [ADR-0007](ADR/0007-feature-driven-modular-monolith.md) |
 | 2026-07-19 | Catalog listing: **hybrid pagination (paginated URLs + Load more)**, not infinite scroll; price sort/filter built in B2 | SEO + control (PRD) |
 | 2026-07-19 | **Search**: Postgres weighted `tsvector` + `pg_trgm` `word_similarity` (typo/prefix) + `ILIKE` substring; parameterized (injection-safe); Meilisearch later | ADR-0005; no search cluster for a small catalog |
+| 2026-07-19 | **SEO centralized in `features/seo`**; filter-aware canonical (facets→clean base, pagination self-canonical) + `noindex` on faceted PLPs; `sharp` for AVIF/WebP | SEO_STRATEGY §5–6; crawl-budget + LCP |

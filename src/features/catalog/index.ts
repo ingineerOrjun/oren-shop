@@ -29,14 +29,13 @@ export { lowestVariantPrice, type ProductPrice, type VariantPrice } from "./doma
 export { computeProductAggregates, type ProductAggregates } from "./domain/aggregates";
 export { estimateDelivery, type DeliveryEstimate } from "./domain/delivery";
 
-// URL state + structured data (pure)
+// URL state (pure)
 export {
   buildCatalogHref,
   hasActiveFilters,
   parseCatalogParams,
   type CatalogFilterState,
 } from "./lib/url";
-export { breadcrumbListLd, itemListLd, productLd } from "./lib/structured-data";
 
 // Validation
 export {

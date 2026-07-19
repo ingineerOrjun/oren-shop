@@ -8,6 +8,9 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 - **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
 
 ### Added
+- **M1-B5 — SEO & Discoverability** — new `features/seo` (single home for SEO): centralized metadata builders (`generateProduct/Category/Collection/Static/Search Metadata`), consolidated + extended structured-data (`Organization`, `WebSite`+`SearchAction`, `Product`+`AggregateOffer`+placeholder-safe `AggregateRating`, `BreadcrumbList`, `ItemList`, `CollectionPage`), filter-aware canonical/robots policy. Dynamic `/sitemap.xml` (from repositories; 25 products + 14 categories with priority/lastmod/changefreq) and `/robots.txt`. Global Org/Website JSON-LD + `metadataBase` in the root layout. Routes refactored to the builders (no duplicated metadata). Added `sharp` + AVIF/WebP (resolves TD-004). 259 tests; PRR passed; verified sitemap/robots/JSON-LD/canonical/image-optimization in browser.
+
+### Added
 - **M1-B4 — Search** — new `features/search`: Postgres full-text (weighted `tsvector`) + `pg_trgm` `word_similarity` typo/prefix tolerance + `ILIKE` substring, **injection-safe** parameterized `Prisma.sql`; ranking in search, product mapping delegated to catalog (`listByIds`). `GET /api/search/suggest` (zod-validated). Header **autocomplete** (debounced, recent + popular searches, full keyboard/combobox a11y). `/search` results page (reuses catalog grid, `noindex`, zero-results recovery). `pg_trgm` migration + trigram index. 242 tests; PRR passed; verified light/dark (typo, prefix, zero-results).
 
 ### Added

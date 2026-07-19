@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | **M1-B4 (Search) COMPLETE** ✅ — instant search + `/search` results live |
-| **Next task** | **M1-B5** — SEO (sitemap, robots, canonical, Product/Org JSON-LD, metadata polish, `sharp`) |
-| **Last shipped** | M1-B4 — `features/search` (FTS + `pg_trgm` typo/prefix, injection-safe), `/api/search/suggest`, header autocomplete (debounced, recent/popular, keyboard), `/search` results (noindex, zero-results recovery); 242 tests; PRR passed; verified light/dark |
+| **Current task** | **M1-B5 (SEO) COMPLETE** ✅ — production SEO infra live |
+| **Next task** | **M1-B6** — Performance (ISR/caching, CWV measurement, bundle review, Lighthouse) |
+| **Last shipped** | M1-B5 — `features/seo` (metadata builders, structured-data, sitemap, robots, canonical); dynamic `/sitemap.xml` + `/robots.txt`; Org/Website/SearchAction/Product/Breadcrumb JSON-LD; filter-aware canonical/noindex; `sharp` (AVIF/WebP); 259 tests; PRR passed; verified in browser |
 | **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up |
 
 ---

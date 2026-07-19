@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,17 +12,22 @@ import { CatalogProductGrid } from "@/features/catalog/components/catalog-produc
 import { FiltersSheet } from "@/features/catalog/components/filters-sheet";
 import { SortControl } from "@/features/catalog/components/sort-control";
 import {
-  breadcrumbListLd,
   buildCatalogHref,
   categoryRepository,
   hasActiveFilters,
-  itemListLd,
   parseCatalogParams,
   productRepository,
 } from "@/features/catalog";
+import {
+  breadcrumbListLd,
+  generateCategoryMetadata,
+  itemListLd,
+  JsonLd,
+  SITE_URL,
+} from "@/features/seo";
 
 const PER_PAGE = 12;
-const SITE = process.env.NEXT_PUBLIC_APP_URL ?? "https://orenshop.com";
+const SITE = SITE_URL;
 
 type Params = Promise<{ slug: string[] }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -33,18 +37,23 @@ async function resolveFromParams(slug: string[]) {
   return categoryRepository.resolve(targetSlug);
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}): Promise<Metadata> {
   const { slug } = await params;
+  const sp = await searchParams;
   const category = await resolveFromParams(slug);
-  if (!category) return { title: "Category not found" };
-  const name = category.node.name;
-  return {
-    title: `${name} in Nepal`,
-    description:
-      category.node.description ??
-      `Shop ${name} at Oren Shop — cash on delivery across Nepal, genuine products, fast delivery.`,
-    alternates: { canonical: `/c/${slug.join("/")}` },
-  };
+  if (!category) return { title: "Category not found", robots: { index: false, follow: false } };
+  const state = parseCatalogParams(sp);
+  return generateCategoryMetadata(category.node, {
+    basePath: `/c/${slug.join("/")}`,
+    page: state.page,
+    hasActiveFilters: hasActiveFilters(state),
+  });
 }
 
 export default async function CategoryPage({

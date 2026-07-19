@@ -7,7 +7,7 @@ Every deliberate shortcut is recorded here so debt stays visible. Priority: P1 (
 | TD-001 | ~~No CI pipeline~~ | — | — | GitHub Actions `ci.yml`: install → lint → test:types → test → build | P1 | ✅ Resolved 2026-07-19 (M0-T8) |
 | TD-002 | Unit test runner (Vitest + RTL) live; **e2e (Playwright) still pending** | Unit covers components now; e2e needed once flows exist | Flows (cart→checkout) untested end-to-end | Add Playwright in M2 (checkout) | P2 | 🟡 Unit done 2026-07-18; e2e planned (M2) |
 | TD-003 | ~~`.gitattributes` not pinned~~ | — | — | Added `* text=auto eol=lf` | P2 | ✅ Resolved 2026-07-18 |
-| TD-004 | `sharp` not yet a direct dependency | Belongs with product images | Prod image optimization not wired | Add `sharp` + config in M1 (catalog) | P2 | Planned (M1) |
+| TD-004 | ~~`sharp` not a direct dependency~~ | — | — | Added `sharp`; `next.config` serves AVIF/WebP (verified `/_next/image` → AVIF) | P2 | ✅ Resolved 2026-07-19 (M1-B5) |
 | TD-005 | ~~No env validation~~ | — | — | zod-validated `src/lib/env.ts` + boot check in `instrumentation.ts` | P1 | ✅ Resolved 2026-07-19 (M0-T7) |
 | TD-006 | ~~No error monitoring~~ | — | — | `@sentry/nextjs` wired (server/client/edge), gated on `SENTRY_DSN` | P2 | ✅ Resolved 2026-07-19 (M0-T9) |
 | TD-010 | Sentry active adds ~20–30kb to client bundle | Observability > bundle at launch | Client JS grows when DSN set | Tune sample rates; lazy Replay off; measure in perf gate | P3 | Accepted (activate at launch) |
