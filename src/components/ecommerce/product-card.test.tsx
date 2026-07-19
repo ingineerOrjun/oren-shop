@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { ProductCard } from "./product-card";
 import type { ProductSummary } from "./types";
@@ -29,22 +29,23 @@ describe("ProductCard", () => {
     expect(screen.getByText("Rs 4,999")).toBeInTheDocument();
   });
 
-  it("wires wishlist and add-to-cart actions", async () => {
+  it("renders the CTA as a link to the PDP and a wishlist toggle island", async () => {
     const user = userEvent.setup();
-    const onAddToCart = vi.fn();
-    const onToggleWishlist = vi.fn();
-    render(
-      <ProductCard product={product} onAddToCart={onAddToCart} onToggleWishlist={onToggleWishlist} />,
+    render(<ProductCard product={product} />);
+    // CTA is a server-rendered Link (variant selection happens on the PDP).
+    expect(screen.getByRole("link", { name: /add to cart/i })).toHaveAttribute(
+      "href",
+      "/p/wireless-earbuds",
     );
-    await user.click(screen.getByRole("button", { name: "Add to wishlist" }));
-    expect(onToggleWishlist).toHaveBeenCalledWith(true);
-    await user.click(screen.getByRole("button", { name: /add to cart/i }));
-    expect(onAddToCart).toHaveBeenCalledOnce();
+    // Wishlist is a self-contained client island.
+    const wishlist = screen.getByRole("button", { name: "Add to wishlist" });
+    await user.click(wishlist);
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toBeInTheDocument();
   });
 
-  it("disables purchase when out of stock", () => {
+  it("shows a 'View' CTA when out of stock", () => {
     render(<ProductCard product={{ ...product, inStock: false }} />);
-    expect(screen.getByRole("button", { name: "Sold out" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "View" })).toHaveAttribute("href", "/p/wireless-earbuds");
   });
 
   it("has no accessibility violations", async () => {

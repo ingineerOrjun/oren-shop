@@ -30,7 +30,6 @@ const variantGroups: VariantGroup[] = [
 ];
 
 export function EcommerceDemo() {
-  const [wishlist, setWishlist] = React.useState<Record<string, boolean>>({});
   const [variant, setVariant] = React.useState<Record<string, string>>({ Colour: "black", Size: "m" });
   const [qty, setQty] = React.useState(1);
 
@@ -38,15 +37,7 @@ export function EcommerceDemo() {
     <div className="flex flex-col gap-10">
       <Grid cols={2} md={3} lg={4} gap="lg">
         {products.map((p) => (
-          <ProductCard
-            key={p.id}
-            product={p}
-            wishlisted={!!wishlist[p.id]}
-            onToggleWishlist={(next) => setWishlist((w) => ({ ...w, [p.id]: next }))}
-            onAddToCart={() => {
-              toast.success(`Added "${p.title.slice(0, 24)}…" to cart`);
-            }}
-          />
+          <ProductCard key={p.id} product={p} />
         ))}
       </Grid>
 

@@ -14,9 +14,9 @@
 | | |
 |---|---|
 | **Current milestone** | M0 — Foundation |
-| **Current task** | **M1-B5 (SEO) COMPLETE** ✅ — production SEO infra live |
-| **Next task** | **M1-B6** — Performance (ISR/caching, CWV measurement, bundle review, Lighthouse) |
-| **Last shipped** | M1-B5 — `features/seo` (metadata builders, structured-data, sitemap, robots, canonical); dynamic `/sitemap.xml` + `/robots.txt`; Org/Website/SearchAction/Product/Breadcrumb JSON-LD; filter-aware canonical/noindex; `sharp` (AVIF/WebP); 259 tests; PRR passed; verified in browser |
+| **Current task** | **M1-B6 (Performance) COMPLETE** ✅ — caching, lean Home, server grid |
+| **Next task** | **M1-B7** — Polish & QA (analytics events, a11y/CWV pass, final review) |
+| **Last shipped** | M1-B6 — `features/performance` (cachedQuery + REVALIDATE/tags + render policy); repo reads cached (warm TTFB ~40ms vs 2.7s cold); real lean Home (`/`), demos → `/dev/ui` (noindex, resolves TD-009 on-`/`); `/products`; ProductCard/grid → server + wishlist islands; 265 tests; PRR passed (build/types/lint/tests + curl content verify; browser MCP unavailable this session) |
 | **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up |
 
 ---

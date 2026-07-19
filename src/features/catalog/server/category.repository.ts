@@ -1,3 +1,4 @@
+import { CACHE_TAGS, cachedQuery, REVALIDATE } from "@/features/performance";
 import { db } from "@/server/db";
 
 import type { CategoryNode } from "../domain/types";
@@ -29,19 +30,75 @@ export interface ResolvedCategory {
   children: CategoryNode[];
 }
 
+async function getTreeImpl(): Promise<CategoryNode[]> {
+  const rows = await db.category.findMany({
+    where: { ...notDeleted, parentId: null },
+    orderBy: { position: "asc" },
+    select: {
+      ...NODE_SELECT,
+      children: { where: notDeleted, orderBy: { position: "asc" }, select: NODE_SELECT },
+    },
+  });
+  return rows.map(toCategoryNode);
+}
+
+const cachedGetTree = cachedQuery(getTreeImpl, ["catalog:category:getTree"], {
+  revalidate: REVALIDATE.category,
+  tags: [CACHE_TAGS.categories],
+});
+
+async function resolveImpl(slug: string): Promise<ResolvedCategory | null> {
+  const all = await db.category.findMany({
+    where: notDeleted,
+    orderBy: { position: "asc" },
+    select: { ...NODE_SELECT, position: true },
+  });
+
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const target = all.find((c) => c.slug === slug);
+  if (!target) return null;
+
+  // Ancestry (root → target)
+  const ancestry: { slug: string; name: string }[] = [];
+  let cursor: (typeof all)[number] | undefined = target;
+  while (cursor) {
+    ancestry.unshift({ slug: cursor.slug, name: cursor.name });
+    cursor = cursor.parentId ? byId.get(cursor.parentId) : undefined;
+  }
+
+  // Descendants (BFS)
+  const childrenByParent = new Map<string, typeof all>();
+  for (const c of all) {
+    if (c.parentId) {
+      const list = childrenByParent.get(c.parentId) ?? [];
+      list.push(c);
+      childrenByParent.set(c.parentId, list);
+    }
+  }
+  const descendantIds: string[] = [];
+  const stack = [target.id];
+  while (stack.length) {
+    const id = stack.pop()!;
+    descendantIds.push(id);
+    for (const child of childrenByParent.get(id) ?? []) stack.push(child.id);
+  }
+
+  return {
+    node: toCategoryNode(target),
+    ancestry,
+    descendantIds,
+    children: (childrenByParent.get(target.id) ?? []).map(toCategoryNode),
+  };
+}
+
+const cachedResolve = cachedQuery(resolveImpl, ["catalog:category:resolve"], {
+  revalidate: REVALIDATE.category,
+  tags: [CACHE_TAGS.categories],
+});
+
 export const categoryRepository = {
-  /** Root categories with their immediate children, ordered by position. */
-  async getTree(): Promise<CategoryNode[]> {
-    const rows = await db.category.findMany({
-      where: { ...notDeleted, parentId: null },
-      orderBy: { position: "asc" },
-      select: {
-        ...NODE_SELECT,
-        children: { where: notDeleted, orderBy: { position: "asc" }, select: NODE_SELECT },
-      },
-    });
-    return rows.map(toCategoryNode);
-  },
+  /** Root categories with their immediate children, ordered by position. (Cached.) */
+  getTree: cachedGetTree,
 
   /** A single category by slug (with children), or null. */
   async getBySlug(slug: string): Promise<CategoryNode | null> {
@@ -79,49 +136,8 @@ export const categoryRepository = {
 
   /**
    * Resolve a category slug into everything a PLP needs (breadcrumb, subtree ids,
-   * children) in one pass. Returns null if the slug doesn't exist.
+   * children) in one pass. Returns null if the slug doesn't exist. (Cached;
+   * dedupes the PLP page + its generateMetadata.)
    */
-  async resolve(slug: string): Promise<ResolvedCategory | null> {
-    const all = await db.category.findMany({
-      where: notDeleted,
-      orderBy: { position: "asc" },
-      select: { ...NODE_SELECT, position: true },
-    });
-
-    const byId = new Map(all.map((c) => [c.id, c]));
-    const target = all.find((c) => c.slug === slug);
-    if (!target) return null;
-
-    // Ancestry (root → target)
-    const ancestry: { slug: string; name: string }[] = [];
-    let cursor: (typeof all)[number] | undefined = target;
-    while (cursor) {
-      ancestry.unshift({ slug: cursor.slug, name: cursor.name });
-      cursor = cursor.parentId ? byId.get(cursor.parentId) : undefined;
-    }
-
-    // Descendants (BFS)
-    const childrenByParent = new Map<string, typeof all>();
-    for (const c of all) {
-      if (c.parentId) {
-        const list = childrenByParent.get(c.parentId) ?? [];
-        list.push(c);
-        childrenByParent.set(c.parentId, list);
-      }
-    }
-    const descendantIds: string[] = [];
-    const stack = [target.id];
-    while (stack.length) {
-      const id = stack.pop()!;
-      descendantIds.push(id);
-      for (const child of childrenByParent.get(id) ?? []) stack.push(child.id);
-    }
-
-    return {
-      node: toCategoryNode(target),
-      ancestry,
-      descendantIds,
-      children: (childrenByParent.get(target.id) ?? []).map(toCategoryNode),
-    };
-  },
+  resolve: cachedResolve,
 };

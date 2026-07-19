@@ -8,6 +8,12 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 - **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
 
 ### Added
+- **M1-B6 — Performance & Core Web Vitals** — new `features/performance`: `cachedQuery` (Next data cache wrapper, single caching primitive), `REVALIDATE`/`CACHE_TAGS` constants, documented `RENDER_POLICIES`. Catalog repository reads now cached (dedupe page+metadata, persist cross-request) — **warm TTFB ~40 ms** (vs 2.7 s cold). Real lean **Home** (text hero for instant LCP, category shortcuts, cached new-arrivals) replaces the demo; demos moved to `/dev/ui` (noindex). New `/products` listing (reuses PLP filters/sort/pagination). `ProductCard` + `CatalogProductGrid` converted to **server components** with an isolated wishlist client island (card CTA → PDP link) — large hydration reduction on all catalog pages. 265 tests; PRR passed.
+
+### Changed
+- `ProductCard` is now a server component (props reduced to `product`/`priority`); interim wishlist behavior lives in the `CardWishlistButton` island.
+
+### Added
 - **M1-B5 — SEO & Discoverability** — new `features/seo` (single home for SEO): centralized metadata builders (`generateProduct/Category/Collection/Static/Search Metadata`), consolidated + extended structured-data (`Organization`, `WebSite`+`SearchAction`, `Product`+`AggregateOffer`+placeholder-safe `AggregateRating`, `BreadcrumbList`, `ItemList`, `CollectionPage`), filter-aware canonical/robots policy. Dynamic `/sitemap.xml` (from repositories; 25 products + 14 categories with priority/lastmod/changefreq) and `/robots.txt`. Global Org/Website JSON-LD + `metadataBase` in the root layout. Routes refactored to the builders (no duplicated metadata). Added `sharp` + AVIF/WebP (resolves TD-004). 259 tests; PRR passed; verified sitemap/robots/JSON-LD/canonical/image-optimization in browser.
 
 ### Added

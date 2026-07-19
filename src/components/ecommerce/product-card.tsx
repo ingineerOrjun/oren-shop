@@ -1,40 +1,36 @@
+import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { AddToCartButton } from "./add-to-cart-button";
+import { CardWishlistButton } from "./card-wishlist-button";
 import { DiscountBadge } from "./discount-badge";
 import { PriceDisplay } from "./price";
 import { Rating } from "./rating";
 import type { ProductSummary } from "./types";
-import { WishlistButton } from "./wishlist-button";
 
 /**
  * ProductCard — the atom of every grid, carousel, and recommendation strip.
  *
- * Purpose: present a product with image, wishlist toggle, sale/flag badges,
- * title, rating, price, and add-to-cart — linking to the PDP. The whole media +
- * title is one link; wishlist and add-to-cart are separate controls (never
- * nested inside the link).
+ * Server component: the media/title/price/rating render on the server; only the
+ * wishlist toggle is a client island (CardWishlistButton). The card CTA is a
+ * Link to the PDP (variant selection happens there), so grids of cards ship
+ * almost no client JS.
  *
- * Props: product · wishlisted · onToggleWishlist · onAddToCart · priority (LCP
- *   image hint). States: default · hover (lift + reveal add) · out-of-stock
- *   (dimmed, add disabled). A11y: <article>; image alt = product title; actions
- *   are labelled buttons. Responsive: fills its grid cell; image is 4:5 with
- *   reserved space (no CLS).
+ * Props: product · priority (LCP image hint). States: default · hover · out-of-
+ *   stock (dimmed, CTA → "View"). A11y: <article>; image alt = title; 4:5 image
+ *   with reserved space (no CLS).
  */
 export interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
   product: ProductSummary;
-  wishlisted?: boolean;
-  onToggleWishlist?: (next: boolean) => void;
-  onAddToCart?: () => void | Promise<void>;
   priority?: boolean;
 }
 
 const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
-  ({ product, wishlisted = false, onToggleWishlist, onAddToCart, priority, className, ...props }, ref) => {
+  ({ product, priority, className, ...props }, ref) => {
     const { slug, title, imageUrl, imageAlt, priceInPaisa, compareAtPaisa, rating, reviewCount, inStock = true, flag } = product;
     const href = `/p/${slug}`;
 
@@ -74,12 +70,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
             )}
           </div>
 
-          <WishlistButton
-            active={wishlisted}
-            onToggle={onToggleWishlist}
-            size="sm"
-            className="absolute right-2 top-2"
-          />
+          <CardWishlistButton className="absolute right-2 top-2" />
 
           {!inStock && (
             <div className="absolute inset-x-0 bottom-0 bg-background/90 py-1.5 text-center text-xs font-semibold text-muted-foreground">
@@ -107,14 +98,18 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
             className="mt-auto"
           />
 
-          {/* Relative z so the button sits above the title's stretched link. */}
-          <AddToCartButton
-            inStock={inStock}
-            onAddToCart={onAddToCart}
-            size="sm"
-            fullWidth
-            className="relative z-10 mt-1"
-          />
+          {/* CTA is a Link to the PDP (variant selection happens there). Relative
+              z so it sits above the title's stretched link. Server-rendered. */}
+          <Link
+            href={href}
+            className={cn(
+              buttonVariants({ variant: "primary", size: "sm", fullWidth: true }),
+              "relative z-10 mt-1",
+            )}
+          >
+            <ShoppingCart className="size-4" aria-hidden="true" />
+            {inStock ? "Add to cart" : "View"}
+          </Link>
         </div>
       </article>
     );

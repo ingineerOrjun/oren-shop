@@ -1,3 +1,4 @@
+import { CACHE_TAGS, cachedQuery, REVALIDATE } from "@/features/performance";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 
@@ -82,38 +83,99 @@ function buildWhere(params: ProductListParams) {
   };
 }
 
-export const productRepository = {
-  /** Published product by slug, or null. */
-  async getBySlug(slug: string): Promise<ProductDetail | null> {
-    const row = await db.product.findFirst({ where: { slug, ...ACTIVE }, select: DETAIL_SELECT });
-    return row ? toProductDetail(row) : null;
-  },
+// ── Raw query implementations (module-level → no `this`) ─────────────────────
+async function getBySlugImpl(slug: string): Promise<ProductDetail | null> {
+  const row = await db.product.findFirst({ where: { slug, ...ACTIVE }, select: DETAIL_SELECT });
+  return row ? toProductDetail(row) : null;
+}
 
-  /** Faceted, sorted, paginated product listing (the PLP query). */
-  async list(params: ProductListParams = {}): Promise<ProductListResult> {
-    const { sort = "newest", page = 1, perPage = 24 } = params;
-    const where = buildWhere(params);
-    const [rows, total] = await Promise.all([
-      db.product.findMany({
-        where,
-        select: LIST_SELECT,
-        orderBy: orderFor(sort),
-        skip: (page - 1) * perPage,
-        take: perPage,
-      }),
-      db.product.count({ where }),
-    ]);
-    return { items: rows.map(toProductListItem), total, page, perPage };
-  },
+async function listImpl(params: ProductListParams = {}): Promise<ProductListResult> {
+  const { sort = "newest", page = 1, perPage = 24 } = params;
+  const where = buildWhere(params);
+  const [rows, total] = await Promise.all([
+    db.product.findMany({
+      where,
+      select: LIST_SELECT,
+      orderBy: orderFor(sort),
+      skip: (page - 1) * perPage,
+      take: perPage,
+    }),
+    db.product.count({ where }),
+  ]);
+  return { items: rows.map(toProductListItem), total, page, perPage };
+}
+
+async function listRelatedImpl(
+  categoryId: string,
+  excludeProductId: string,
+  limit = 6,
+): Promise<ProductListItem[]> {
+  const rows = await db.product.findMany({
+    where: { ...ACTIVE, categoryId, id: { not: excludeProductId } },
+    select: LIST_SELECT,
+    orderBy: { publishedAt: "desc" },
+    take: limit,
+  });
+  return rows.map(toProductListItem);
+}
+
+async function getFacetsImpl(categoryIds?: string[]): Promise<CatalogFacets> {
+  const where = { ...ACTIVE, ...(categoryIds ? { categoryId: { in: categoryIds } } : {}) };
+
+  const [brandGroups, priceAgg] = await Promise.all([
+    db.product.groupBy({ by: ["brandId"], where, _count: { _all: true } }),
+    db.product.aggregate({ where, _min: { minPriceInPaisa: true }, _max: { minPriceInPaisa: true } }),
+  ]);
+
+  const brandIds = brandGroups.map((g) => g.brandId).filter((id): id is string => id != null);
+  const brands = await db.brand.findMany({
+    where: { id: { in: brandIds } },
+    select: { id: true, slug: true, name: true },
+  });
+  const countById = new Map(brandGroups.map((g) => [g.brandId, g._count._all]));
+
+  return {
+    brands: brands
+      .map((b) => ({ slug: b.slug, name: b.name, count: countById.get(b.id) ?? 0 }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    priceMinPaisa: priceAgg._min.minPriceInPaisa ?? 0,
+    priceMaxPaisa: priceAgg._max.minPriceInPaisa ?? 0,
+  };
+}
+
+// ── Cached public reads (dedupe within a request + persist across requests) ──
+const cachedList = cachedQuery(listImpl, ["catalog:product:list"], {
+  revalidate: REVALIDATE.catalogList,
+  tags: [CACHE_TAGS.products],
+});
+const cachedGetBySlug = cachedQuery(getBySlugImpl, ["catalog:product:getBySlug"], {
+  revalidate: REVALIDATE.product,
+  tags: [CACHE_TAGS.products],
+});
+const cachedListRelated = cachedQuery(listRelatedImpl, ["catalog:product:listRelated"], {
+  revalidate: REVALIDATE.catalogList,
+  tags: [CACHE_TAGS.products],
+});
+const cachedGetFacets = cachedQuery(getFacetsImpl, ["catalog:product:getFacets"], {
+  revalidate: REVALIDATE.catalogList,
+  tags: [CACHE_TAGS.products],
+});
+
+export const productRepository = {
+  /** Published product by slug, or null. (Cached; dedupes page + generateMetadata.) */
+  getBySlug: cachedGetBySlug,
+
+  /** Faceted, sorted, paginated product listing — the PLP query. (Cached per params.) */
+  list: cachedList,
 
   /** Newest published products across the catalog (home strips, etc.). */
-  async listNewest(opts: { page?: number; perPage?: number } = {}): Promise<ProductListResult> {
-    return this.list({ ...opts, sort: "newest" });
-  },
+  listNewest: (opts: { page?: number; perPage?: number } = {}): Promise<ProductListResult> =>
+    cachedList({ ...opts, sort: "newest" }),
 
   /**
    * Fetch products by id as ProductListItems, preserving the given order.
-   * Used by search (which ranks ids) so product mapping stays in one place.
+   * Used by search (which ranks ids). Uncached — id sets vary per query and the
+   * `id IN` lookup is a single indexed query.
    */
   async listByIds(ids: string[]): Promise<ProductListItem[]> {
     if (ids.length === 0) return [];
@@ -122,7 +184,7 @@ export const productRepository = {
     return ids.map((id) => byId.get(id)).filter((x): x is ProductListItem => x != null);
   },
 
-  /** All active product slugs + last-modified, for the sitemap. */
+  /** All active product slugs + last-modified, for the sitemap. (Route-level revalidate.) */
   async listSlugsForSitemap(): Promise<{ slug: string; updatedAt: Date }[]> {
     return db.product.findMany({
       where: ACTIVE,
@@ -131,43 +193,12 @@ export const productRepository = {
     });
   },
 
-  /** Related products in the same category, excluding the current one. */
-  async listRelated(categoryId: string, excludeProductId: string, limit = 6) {
-    const rows = await db.product.findMany({
-      where: { ...ACTIVE, categoryId, id: { not: excludeProductId } },
-      select: LIST_SELECT,
-      orderBy: { publishedAt: "desc" },
-      take: limit,
-    });
-    return rows.map(toProductListItem);
-  },
+  /** Related products in the same category, excluding the current one. (Cached.) */
+  listRelated: cachedListRelated,
 
   /**
    * Facets for a category scope: available brands (with counts) and the price
-   * range. Computed over the category scope only (ignores the active brand/price
-   * filter) so users can widen their selection.
+   * range. Computed over the category scope only so users can widen. (Cached.)
    */
-  async getFacets(categoryIds?: string[]): Promise<CatalogFacets> {
-    const where = { ...ACTIVE, ...(categoryIds ? { categoryId: { in: categoryIds } } : {}) };
-
-    const [brandGroups, priceAgg] = await Promise.all([
-      db.product.groupBy({ by: ["brandId"], where, _count: { _all: true } }),
-      db.product.aggregate({ where, _min: { minPriceInPaisa: true }, _max: { minPriceInPaisa: true } }),
-    ]);
-
-    const brandIds = brandGroups.map((g) => g.brandId).filter((id): id is string => id != null);
-    const brands = await db.brand.findMany({
-      where: { id: { in: brandIds } },
-      select: { id: true, slug: true, name: true },
-    });
-    const countById = new Map(brandGroups.map((g) => [g.brandId, g._count._all]));
-
-    return {
-      brands: brands
-        .map((b) => ({ slug: b.slug, name: b.name, count: countById.get(b.id) ?? 0 }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-      priceMinPaisa: priceAgg._min.minPriceInPaisa ?? 0,
-      priceMaxPaisa: priceAgg._max.minPriceInPaisa ?? 0,
-    };
-  },
+  getFacets: cachedGetFacets,
 };
