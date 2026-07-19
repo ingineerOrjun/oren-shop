@@ -8,6 +8,9 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 - **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
 
 ### Added
+- **M1-B3 — Product Detail Page** — `/p/[slug]` conversion-optimized PDP: gallery (priority LCP), **instant variant→SKU resolution** (`findVariant`/`isOptionValueAvailable` domain logic) driving reactive price/stock with unavailable combos disabled, quantity clamped to stock, delivery estimate + COD/Khalti/eSewa trust block directly above the CTA, sticky mobile add-to-cart, description/details, reviews placeholder, related products, and `RecentlyViewed` (localStorage via `useSyncExternalStore`). `Product` + `BreadcrumbList` JSON-LD. 234 tests; PRR passed; verified light/dark.
+
+### Added
 - **M1-B2 — Category Pages** — `/c/[...slug]` PLP (SSR): category-subtree resolution + breadcrumb ancestry, faceted filters (brand/price/in-stock) and sort (newest/price) synced to the URL, SSR pagination, active-filter chips, mobile filters sheet, skeleton/empty/no-results states, `ItemList` + `BreadcrumbList` JSON-LD (via safe `<JsonLd>`). **Resolves TD-011** — denormalized `minPriceInPaisa`/`minCompareAtPaisa`/`inStock` on Product (`recomputeProductAggregates`) enable price sort/filter without loading variants. 227 tests; PRR passed; verified light/dark/mobile.
 
 ### Added

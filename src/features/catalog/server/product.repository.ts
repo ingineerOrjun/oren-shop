@@ -111,6 +111,17 @@ export const productRepository = {
     return this.list({ ...opts, sort: "newest" });
   },
 
+  /** Related products in the same category, excluding the current one. */
+  async listRelated(categoryId: string, excludeProductId: string, limit = 6) {
+    const rows = await db.product.findMany({
+      where: { ...ACTIVE, categoryId, id: { not: excludeProductId } },
+      select: LIST_SELECT,
+      orderBy: { publishedAt: "desc" },
+      take: limit,
+    });
+    return rows.map(toProductListItem);
+  },
+
   /**
    * Facets for a category scope: available brands (with counts) and the price
    * range. Computed over the category scope only (ignores the active brand/price
