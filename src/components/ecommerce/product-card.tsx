@@ -37,6 +37,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
     return (
       <article
         ref={ref}
+        data-product-id={product.id}
         className={cn(
           "group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md",
           className,
@@ -70,7 +71,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
             )}
           </div>
 
-          <CardWishlistButton className="absolute right-2 top-2" />
+          <CardWishlistButton productId={product.id} className="absolute right-2 top-2" />
 
           {!inStock && (
             <div className="absolute inset-x-0 bottom-0 bg-background/90 py-1.5 text-center text-xs font-semibold text-muted-foreground">

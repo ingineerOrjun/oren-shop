@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { track } from "@/features/analytics";
+
 import type { ProductSort } from "../validation/schemas";
 import { buildCatalogHref, type CatalogFilterState } from "../lib/url";
 
@@ -26,9 +28,10 @@ export function SortControl({ basePath, state }: { basePath: string; state: Cata
   return (
     <Select
       value={state.sort}
-      onValueChange={(value) =>
-        router.push(buildCatalogHref(basePath, { ...state, sort: value as ProductSort, page: 1 }))
-      }
+      onValueChange={(value) => {
+        track({ name: "sort_changed", sort: value });
+        router.push(buildCatalogHref(basePath, { ...state, sort: value as ProductSort, page: 1 }));
+      }}
     >
       <SelectTrigger aria-label="Sort products" className="w-[180px]">
         <SelectValue />

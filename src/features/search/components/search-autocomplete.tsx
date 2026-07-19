@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { buildSearchUrl } from "@/components/ui/search-bar";
+import { track } from "@/features/analytics";
 import { formatNPR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -90,8 +91,11 @@ export function SearchAutocomplete({ className }: { className?: string }) {
 
   const activate = (item: Item) => {
     if (item.kind === "search") runSearch(query);
-    else if (item.kind === "term") runSearch(item.label);
-    else {
+    else if (item.kind === "term") {
+      track({ name: "search_suggestion_clicked", query_length: query.trim().length, kind: "term" });
+      runSearch(item.label);
+    } else {
+      track({ name: "search_suggestion_clicked", query_length: query.trim().length, kind: item.kind });
       setOpen(false);
       router.push(item.href);
     }

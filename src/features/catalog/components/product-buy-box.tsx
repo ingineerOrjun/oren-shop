@@ -10,6 +10,7 @@ import { WishlistButton } from "@/components/ecommerce/wishlist-button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toaster";
 import { VariantSelector } from "@/components/ecommerce/variant-selector";
+import { track } from "@/features/analytics";
 import { PAYMENT_METHODS } from "@/domain/payment";
 
 import type { ProductDetail } from "../domain/types";
@@ -67,7 +68,11 @@ export function ProductBuyBox({ product }: { product: ProductDetail }) {
   const effectiveQty = Math.min(Math.max(1, qty), maxQty);
 
   const handleAdd = () => {
-    if (!selectedVariant || !inStock) return;
+    if (!selectedVariant || !inStock) {
+      track({ name: "add_to_cart_blocked", product_id: product.id, reason: !inStock ? "out_of_stock" : "no_variant" });
+      return;
+    }
+    track({ name: "add_to_cart_clicked", product_id: product.id, quantity: effectiveQty, source: "pdp" });
     // Optimistic feedback; cart persistence lands with the cart feature (TD-012).
     toast.success(`Added ${effectiveQty} × ${product.title} to cart`);
   };
@@ -92,7 +97,11 @@ export function ProductBuyBox({ product }: { product: ProductDetail }) {
         <VariantSelector
           groups={groups}
           value={selection}
-          onChange={(name, value) => setSelection((s) => ({ ...s, [name]: value }))}
+          onChange={(name, value) => {
+            setSelection((s) => ({ ...s, [name]: value }));
+            const available = groups.find((g) => g.name === name)?.options.find((o) => o.value === value)?.available ?? true;
+            track({ name: "variant_selected", product_id: product.id, option_name: name, option_value: value, available });
+          }}
         />
       )}
 
@@ -123,7 +132,13 @@ export function ProductBuyBox({ product }: { product: ProductDetail }) {
           aria-label="Quantity"
         />
         <AddToCartButton inStock={inStock} onAddToCart={handleAdd} size="lg" className="flex-1" />
-        <WishlistButton active={wishlisted} onToggle={setWishlisted} />
+        <WishlistButton
+          active={wishlisted}
+          onToggle={(next) => {
+            setWishlisted(next);
+            track({ name: "wishlist_toggled", product_id: product.id, active: next, source: "pdp" });
+          }}
+        />
       </div>
     </div>
 

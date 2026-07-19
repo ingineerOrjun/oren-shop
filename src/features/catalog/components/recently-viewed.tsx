@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { TrackedGrid } from "@/features/analytics";
+
 import type { ProductListItem } from "../domain/types";
 import { CatalogProductGrid } from "./catalog-product-grid";
 
@@ -59,7 +61,9 @@ export function RecentlyViewed({ current }: { current: ProductListItem }) {
       <h2 id="recently-viewed-heading" className="mb-4 text-xl font-bold tracking-[-0.01em]">
         Recently viewed
       </h2>
-      <CatalogProductGrid products={items} />
+      <TrackedGrid event={{ name: "recently_viewed_clicked" }}>
+        <CatalogProductGrid products={items} />
+      </TrackedGrid>
     </section>
   );
 }

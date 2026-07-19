@@ -13,11 +13,11 @@
 
 | | |
 |---|---|
-| **Current milestone** | M0 — Foundation |
-| **Current task** | **M1-B6 (Performance) COMPLETE** ✅ — caching, lean Home, server grid |
-| **Next task** | **M1-B7** — Polish & QA (analytics events, a11y/CWV pass, final review) |
-| **Last shipped** | M1-B6 — `features/performance` (cachedQuery + REVALIDATE/tags + render policy); repo reads cached (warm TTFB ~40ms vs 2.7s cold); real lean Home (`/`), demos → `/dev/ui` (noindex, resolves TD-009 on-`/`); `/products`; ProductCard/grid → server + wishlist islands; 265 tests; PRR passed (build/types/lint/tests + curl content verify; browser MCP unavailable this session) |
-| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up |
+| **Current milestone** | **M1 — Storefront & Discovery COMPLETE** ✅ (B1–B7 shipped; see [M1_FINAL_REVIEW.md](M1_FINAL_REVIEW.md)) |
+| **Current task** | **M1-B7 (Polish, Analytics, QA & Release Readiness) COMPLETE** ✅ — `features/analytics`, security headers, a11y/UX/perf/security review, browser QA, final review |
+| **Next task** | **M2 — Cart & Checkout** (revenue milestone). Recommended B7-follow-ups first: wire a real analytics adapter (TD-015), CSP (TD-014), Lighthouse in CI (TD-016) |
+| **Last shipped** | M1-B7 — provider-agnostic `features/analytics` (one typed `track()` + adapter + RSC-safe islands, [ADR-0008](ADR/0008-provider-agnostic-analytics.md)); 20 events verified firing in-browser; baseline security headers; pagination a11y fix; caught+fixed an RSC-boundary bug in QA; 267 tests; PRR passed (lint/typecheck/build/tests, 0 skipped); browser QA clean (Home/PDP/Search, light+dark, mobile+desktop) |
+| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up. Analytics is buffer-only until a provider adapter is wired (TD-015) |
 
 ---
 
@@ -38,11 +38,10 @@
 | M0-T8 | CI (typecheck, lint, build) + Husky pre-commit | M | T1 | CI green on push |
 | M0-T9 | Error monitoring (Sentry) + logging baseline | M | T1 | Errors reach Sentry in prod |
 
-### M1 — Catalog
-**Goal:** a browsable store. Products, categories, images, search, filters.
+### M1 — Catalog *(COMPLETE ✅ — 2026-07-19)*
+**Goal:** a browsable store. Products, categories, images, search, filters. — **Delivered.** See [M1_FINAL_REVIEW.md](M1_FINAL_REVIEW.md).
 **📄 Fully planned** — see [PRD_M1_CATALOG.md](PRD_M1_CATALOG.md), [M1_IMPLEMENTATION_PLAN.md](M1_IMPLEMENTATION_PLAN.md), [SEO_STRATEGY.md](SEO_STRATEGY.md), [ANALYTICS_PLAN.md](ANALYTICS_PLAN.md).
-Batches: B1 data+seed+repositories · B2 SEO/media infra · B3 Category/PLP · B4 PDP · B5 Search (FTS + pg_trgm) · B6 Home · B7 perf/SEO/a11y gate. Decisions: paginated URLs + "Load more" (not pure infinite scroll); COD/delivery trust block on PDP; faceted-URL indexation rules.
-**Implementation gated on:** M0 → 100% (Batch 7 + wrap-up) · Foundation Review approved · PRD approved.
+Shipped batches: ✅ B1 data+seed+repositories · ✅ B2 Category/PLP · ✅ B3 PDP · ✅ B4 Search (FTS + pg_trgm) · ✅ B5 SEO infra · ✅ B6 Performance/Home · ✅ B7 Analytics/polish/QA/release-readiness. Decisions delivered: paginated URLs + "Load more"; COD/delivery trust block on PDP; faceted-URL indexation rules; provider-agnostic analytics (ADR-0008).
 
 ### M2 — Commerce Core *(first revenue)*
 **Goal:** customers can pay. Cart, checkout, orders, **COD + Khalti**, invoices, order emails (Resend), inventory decrement, stock reservation.

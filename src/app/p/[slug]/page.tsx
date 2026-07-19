@@ -9,6 +9,7 @@ import { CatalogProductGrid } from "@/features/catalog/components/catalog-produc
 import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
 import { RecentlyViewed } from "@/features/catalog/components/recently-viewed";
 import { categoryRepository, productRepository, type ProductListItem } from "@/features/catalog";
+import { TrackedGrid, TrackEvent } from "@/features/analytics";
 import {
   breadcrumbListLd,
   generateProductMetadata,
@@ -69,6 +70,17 @@ export default async function ProductPage({ params }: { params: Params }) {
           productLd(product, `${SITE}/p/${product.slug}`),
           breadcrumbListLd(breadcrumbItems.map((c) => ({ name: c.label, url: `${SITE}${c.href ?? ""}` }))),
         ]}
+      />
+      <TrackEvent
+        event={{
+          name: "product_viewed",
+          product_id: product.id,
+          slug: product.slug,
+          price_paisa: product.priceInPaisa,
+          in_stock: product.inStock,
+          category_slug: product.category?.slug,
+          brand_slug: product.brand?.slug,
+        }}
       />
       <Container>
         <Breadcrumb items={breadcrumbItems} />
@@ -135,7 +147,9 @@ export default async function ProductPage({ params }: { params: Params }) {
             <h2 id="related-heading" className="mb-4 text-xl font-bold tracking-[-0.01em]">
               You might also like
             </h2>
-            <CatalogProductGrid products={related} />
+            <TrackedGrid event={{ name: "related_product_clicked" }}>
+              <CatalogProductGrid products={related} />
+            </TrackedGrid>
           </section>
         )}
 

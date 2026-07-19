@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { toast } from "@/components/ui/toaster";
+import { track } from "@/features/analytics";
 
 import { WishlistButton } from "./wishlist-button";
 
@@ -13,13 +14,14 @@ import { WishlistButton } from "./wishlist-button";
  * server components — only this tiny button hydrates, not the whole grid.
  * Interim behavior until accounts land (M3): prompts sign-in.
  */
-export function CardWishlistButton({ className }: { className?: string }) {
+export function CardWishlistButton({ productId, className }: { productId?: string; className?: string }) {
   const [active, setActive] = React.useState(false);
   return (
     <WishlistButton
       active={active}
       onToggle={(next) => {
         setActive(next);
+        track({ name: "wishlist_toggled", product_id: productId, active: next, source: "card" });
         if (next) toast("Sign in to save items to your wishlist");
       }}
       size="sm"

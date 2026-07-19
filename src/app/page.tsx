@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { CatalogProductGrid } from "@/features/catalog/components/catalog-product-grid";
 import { categoryRepository, productRepository } from "@/features/catalog";
+import { TrackedLink } from "@/features/analytics";
 import { generateStaticMetadata } from "@/features/seo";
 
 // Rendered dynamically over cached repository data (see features/performance).
@@ -60,12 +61,13 @@ export default async function HomePage() {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {categories.map((c) => (
               <li key={c.id}>
-                <Link
+                <TrackedLink
                   href={`/c/${c.slug}`}
+                  event={{ name: "category_shortcut_clicked", category_slug: c.slug }}
                   className="flex h-full items-center justify-center rounded-xl border bg-card p-4 text-center text-sm font-medium transition-colors hover:border-brand hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {c.name}
-                </Link>
+                </TrackedLink>
               </li>
             ))}
           </ul>

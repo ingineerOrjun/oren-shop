@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { track } from "@/features/analytics";
 
 import { CatalogFilters } from "./catalog-filters";
 import type { CatalogFacets } from "../types";
@@ -23,7 +24,7 @@ export function FiltersSheet({
   activeCount: number;
 }) {
   return (
-    <Sheet>
+    <Sheet onOpenChange={(open) => open && track({ name: "mobile_filters_opened" })}>
       <SheetTrigger asChild>
         <Button variant="outline" size="md" className="lg:hidden">
           <SlidersHorizontal className="size-4" />

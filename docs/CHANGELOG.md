@@ -5,6 +5,9 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 ## [Unreleased]
 
 ### Added
+- **M1-B7 — Polish, Analytics, QA & Release Readiness (M1 COMPLETE)** — new `features/analytics` ([ADR-0008](ADR/0008-provider-agnostic-analytics.md)): one typed `track()` API over a discriminated-union event catalog (no scattered string names), provider-agnostic `AnalyticsAdapter` (PostHog/GA4/Segment plug-in point; default = inspectable `window` buffer, no PII/network), and three **RSC-safe** emission primitives — `TrackEvent` (view islands), `TrackedLink`, and `TrackedGrid` (one delegated listener per grid; cards stay server components). All 20 M1 events (product/category views, add-to-cart intent, variant, wishlist, related/recently-viewed clicks, filters/sort/pagination, search performed/clicked/suggestion/zero-results) flow through `track()` and were **verified firing end-to-end in a real browser**. **Security:** baseline security headers on every response (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS) via `next.config` (strict CSP deferred — TD-014). **A11y:** disabled pagination controls now render non-interactive `<span>`s (no keyboard nav to page 0/N+1). 267 tests; PRR passed (lint/typecheck/build/tests, 0 skipped); browser QA (Home/PDP/Search, light+dark, mobile+desktop) clean — no console/hydration errors. Caught & fixed a real RSC-boundary bug (function passed to a client component) during browser QA.
+
+### Added
 - **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
 
 ### Added

@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { footerNav, mainNav } from "@/config/nav";
+import { AnalyticsProvider } from "@/features/analytics";
 import { JsonLd, organizationLd, SITE_URL, websiteLd } from "@/features/seo";
 
 const inter = Inter({
@@ -44,12 +45,14 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider delayDuration={300}>
-            <Header navItems={mainNav} />
-            {children}
-            <Footer sections={footerNav} />
-            <Toaster />
-          </TooltipProvider>
+          <AnalyticsProvider>
+            <TooltipProvider delayDuration={300}>
+              <Header navItems={mainNav} />
+              {children}
+              <Footer sections={footerNav} />
+              <Toaster />
+            </TooltipProvider>
+          </AnalyticsProvider>
         </ThemeProvider>
       </body>
     </html>

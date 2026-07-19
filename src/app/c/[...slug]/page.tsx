@@ -18,6 +18,7 @@ import {
   parseCatalogParams,
   productRepository,
 } from "@/features/catalog";
+import { TrackEvent } from "@/features/analytics";
 import {
   breadcrumbListLd,
   generateCategoryMetadata,
@@ -108,6 +109,14 @@ export default async function CategoryPage({
           ),
           itemListLd(result.items, (s) => `${SITE}/p/${s}`),
         ]}
+      />
+      <TrackEvent
+        event={{
+          name: "category_viewed",
+          category_slug: category.node.slug,
+          result_count: result.total,
+          page: state.page,
+        }}
       />
       <Container>
         <Breadcrumb items={breadcrumbItems} />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CatalogProductGrid } from "@/features/catalog/components/catalog-product-grid";
+import { TrackedGrid, TrackEvent } from "@/features/analytics";
 import { searchParamsSchema, searchRepository } from "@/features/search";
 import { POPULAR_SEARCHES } from "@/features/search/lib/recent";
 import { generateSearchMetadata } from "@/features/seo";
@@ -38,6 +39,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           <p className="mt-1 text-sm text-muted-foreground">
             {result.total} {result.total === 1 ? "result" : "results"}
           </p>
+        )}
+
+        {q && (
+          <TrackEvent
+            event={{
+              name: "search_performed",
+              query_length: q.length,
+              has_results: result.total > 0,
+              result_count: result.total,
+            }}
+          />
+        )}
+        {q && result.total === 0 && (
+          <TrackEvent event={{ name: "zero_results", query_length: q.length }} />
         )}
 
         <div className="mt-6">
@@ -84,7 +99,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             />
           ) : (
             <div className="flex flex-col gap-8">
-              <CatalogProductGrid products={result.items} />
+              <TrackedGrid event={{ name: "search_result_clicked", query_length: q.length }}>
+                <CatalogProductGrid products={result.items} />
+              </TrackedGrid>
               {totalPages > 1 && (
                 <nav aria-label="Pagination" className="flex items-center justify-between">
                   <PageLink q={q} page={page - 1} disabled={page <= 1} rel="prev">

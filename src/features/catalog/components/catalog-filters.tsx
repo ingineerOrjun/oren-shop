@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { track } from "@/features/analytics";
 import { paisaToRupees } from "@/lib/money";
 
 import type { CatalogFacets } from "../types";
@@ -35,6 +36,7 @@ export function CatalogFilters({
 
   const toggleBrand = (slug: string, checked: boolean) => {
     const brands = checked ? [...state.brands, slug] : state.brands.filter((b) => b !== slug);
+    track({ name: "filter_applied", filter_type: "brand" });
     go({ ...state, brands });
   };
 
@@ -45,7 +47,10 @@ export function CatalogFilters({
           variant="ghost"
           size="sm"
           className="w-fit px-2 text-brand-text"
-          onClick={() => go({ sort: state.sort, page: 1, brands: [], inStockOnly: false })}
+          onClick={() => {
+            track({ name: "filters_cleared" });
+            go({ sort: state.sort, page: 1, brands: [], inStockOnly: false });
+          }}
         >
           Clear all filters
         </Button>
@@ -82,6 +87,7 @@ export function CatalogFilters({
           className="flex items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
+            track({ name: "filter_applied", filter_type: "price" });
             go({
               ...state,
               minPriceRupees: min ? Number(min) : undefined,
@@ -103,7 +109,14 @@ export function CatalogFilters({
       </div>
 
       <div className="flex items-center gap-3">
-        <Switch id="inStock" checked={state.inStockOnly} onCheckedChange={(c) => go({ ...state, inStockOnly: c })} />
+        <Switch
+          id="inStock"
+          checked={state.inStockOnly}
+          onCheckedChange={(c) => {
+            track({ name: "filter_applied", filter_type: "in_stock" });
+            go({ ...state, inStockOnly: c });
+          }}
+        />
         <Label htmlFor="inStock">In stock only</Label>
       </div>
     </div>
