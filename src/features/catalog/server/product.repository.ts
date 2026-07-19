@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 
-import type { ProductDetail } from "../domain/types";
+import type { ProductDetail, ProductListItem } from "../domain/types";
 import type { CatalogFacets, ProductListParams, ProductListResult } from "../types";
 import type { ProductSort } from "../validation/schemas";
 import { toProductDetail, toProductListItem } from "./mappers";
@@ -109,6 +109,17 @@ export const productRepository = {
   /** Newest published products across the catalog (home strips, etc.). */
   async listNewest(opts: { page?: number; perPage?: number } = {}): Promise<ProductListResult> {
     return this.list({ ...opts, sort: "newest" });
+  },
+
+  /**
+   * Fetch products by id as ProductListItems, preserving the given order.
+   * Used by search (which ranks ids) so product mapping stays in one place.
+   */
+  async listByIds(ids: string[]): Promise<ProductListItem[]> {
+    if (ids.length === 0) return [];
+    const rows = await db.product.findMany({ where: { id: { in: ids }, ...ACTIVE }, select: LIST_SELECT });
+    const byId = new Map(rows.map((r) => [r.id, toProductListItem(r)]));
+    return ids.map((id) => byId.get(id)).filter((x): x is ProductListItem => x != null);
   },
 
   /** Related products in the same category, excluding the current one. */

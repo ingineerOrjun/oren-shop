@@ -8,6 +8,9 @@ All notable changes to Oren Shop. Format based on [Keep a Changelog](https://kee
 - **Component library — Batch 7 (Profile)** — `Avatar` (image + initials fallback), `StatusBadge` (order status → tone), `Timeline` (order trail), `OrderCard`, `ProfileCard`, plus `src/domain/order.ts` (status flow + `buildOrderTimeline`) and `src/domain/user.ts`. **Completes the component library (all 7 batches).** 202 tests; PRR passed; verified light + dark.
 
 ### Added
+- **M1-B4 — Search** — new `features/search`: Postgres full-text (weighted `tsvector`) + `pg_trgm` `word_similarity` typo/prefix tolerance + `ILIKE` substring, **injection-safe** parameterized `Prisma.sql`; ranking in search, product mapping delegated to catalog (`listByIds`). `GET /api/search/suggest` (zod-validated). Header **autocomplete** (debounced, recent + popular searches, full keyboard/combobox a11y). `/search` results page (reuses catalog grid, `noindex`, zero-results recovery). `pg_trgm` migration + trigram index. 242 tests; PRR passed; verified light/dark (typo, prefix, zero-results).
+
+### Added
 - **M1-B3 — Product Detail Page** — `/p/[slug]` conversion-optimized PDP: gallery (priority LCP), **instant variant→SKU resolution** (`findVariant`/`isOptionValueAvailable` domain logic) driving reactive price/stock with unavailable combos disabled, quantity clamped to stock, delivery estimate + COD/Khalti/eSewa trust block directly above the CTA, sticky mobile add-to-cart, description/details, reviews placeholder, related products, and `RecentlyViewed` (localStorage via `useSyncExternalStore`). `Product` + `BreadcrumbList` JSON-LD. 234 tests; PRR passed; verified light/dark.
 
 ### Added

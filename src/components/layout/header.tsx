@@ -3,7 +3,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { Container } from "@/components/ui/container";
-import { SearchBar } from "@/components/ui/search-bar";
+import { SearchAutocomplete } from "@/features/search/components/search-autocomplete";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +83,7 @@ export function Header({ navItems, currentPath, cartCount = 0, brandHref = "/" }
           {/* Right: search + actions */}
           <div className="ml-auto flex items-center gap-1">
             <div className="hidden w-full max-w-xs md:block">
-              <SearchBar />
+              <SearchAutocomplete />
             </div>
             <IconAction href="/account" label="Account">
               <User className="size-5" />
@@ -100,7 +100,7 @@ export function Header({ navItems, currentPath, cartCount = 0, brandHref = "/" }
 
         {/* Mobile search row */}
         <div className={cn("pb-3 md:hidden")}>
-          <SearchBar />
+          <SearchAutocomplete />
         </div>
       </Container>
     </header>
