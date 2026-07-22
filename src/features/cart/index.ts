@@ -48,6 +48,7 @@ export {
   addItemToCart,
   clearCart,
   getCartPayload,
+  getSessionCart,
   removeCartItem,
   updateCartItem,
 } from "./server/cart.service";

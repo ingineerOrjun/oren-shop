@@ -10,8 +10,22 @@
 import { computeCartTotals } from "@/domain/cart";
 
 import type { CartPayload } from "../lib/api-contract";
-import { cartRepository } from "./cart.repository";
+import { cartRepository, type CartSnapshot } from "./cart.repository";
 import { generateCartToken, readCartToken, writeCartToken } from "./session";
+
+/**
+ * The current visitor's cart (stock-reconciled), or null if none — used by
+ * checkout to resolve the cart id/lines for the session without re-implementing
+ * guest-token reading. Server-only.
+ */
+export async function getSessionCart(): Promise<CartSnapshot | null> {
+  const token = await readCartToken();
+  if (!token) return null;
+  const cart = await cartRepository.getCart({ sessionToken: token });
+  if (!cart) return null;
+  const validated = await cartRepository.validateStock(cart.id);
+  return { id: validated.id, lines: validated.lines };
+}
 
 /** Empty-cart payload for a visitor with no cart yet. */
 function emptyPayload(): CartPayload {

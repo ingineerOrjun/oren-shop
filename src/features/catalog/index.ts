@@ -27,7 +27,7 @@ export type {
 // Domain logic
 export { lowestVariantPrice, type ProductPrice, type VariantPrice } from "./domain/pricing";
 export { computeProductAggregates, type ProductAggregates } from "./domain/aggregates";
-export { estimateDelivery, type DeliveryEstimate } from "./domain/delivery";
+export { estimateDelivery, isValleyDistrict, type DeliveryEstimate } from "./domain/delivery";
 
 // URL state (pure)
 export {

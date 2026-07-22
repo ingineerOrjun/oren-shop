@@ -13,11 +13,11 @@
 
 | | |
 |---|---|
-| **Current milestone** | **M2 — Commerce** *(in progress)* — the purchasing flow; revenue begins here |
-| **Current task** | **M2-B1 (Cart Foundation) COMPLETE** ✅ — `features/cart` (domain ops, repository, REST API, guest cookie, optimistic client, drawer + `/cart`) |
-| **Next task** | **M2-B2 — Checkout** (address → COD/Khalti → order + inventory decrement with **stock reservation + idempotency**, R-006). Then wire the analytics adapter (TD-015) |
-| **Last shipped** | M2-B1 — `features/cart` ([ADR-0009](ADR/0009-cart-foundation.md)): server-authoritative pricing/stock, httpOnly guest cart, optimistic `useCart`, mini-cart drawer + `/cart`; repo verified via `scripts/cart-smoke.ts`; 322 tests; PRR passed; browser-verified (add→persist→qty→remove, light/dark, mobile/desktop, httpOnly cookie, no console/hydration errors) |
-| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up. Cart validates against *available* stock but does not **reserve** — reservation lands with checkout (M2-B2, R-006). Analytics still buffer-only until a provider adapter is wired (TD-015) |
+| **Current milestone** | **M2 — Commerce** *(in progress)* — the purchasing flow; **revenue path is live (COD)** |
+| **Current task** | **M2-B2 (Checkout) COMPLETE** ✅ — `features/checkout` (transactional order creation, oversell guard, idempotency, COD, address/shipping/payment, `/checkout` + confirmation) |
+| **Next task** | **M2-B3 — Order confirmation emails + order lifecycle** (Resend emails, admin order status). Then wire the Khalti gateway (activates the stub) and the analytics adapter (TD-015) |
+| **Last shipped** | M2-B2 — `features/checkout` ([ADR-0010](ADR/0010-checkout-order-transaction.md)): server-authoritative order transaction, **atomic oversell guard (resolves R-006/TD-018)**, `Payment.idempotencyKey` idempotency, COD provider + Khalti stub, flat-rate shipping, httpOnly guest order access; `scripts/checkout-smoke.ts` verifies happy-path + replay + oversell-rollback; 362 tests; PRR passed; browser-verified end-to-end (COD order Rs 8,099, cart cleared, access-control 404, light/dark, mobile/desktop) |
+| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up. Checkout: COD is fully live; **Khalti is a stub** (fails fast, no fake orders) until the gateway is wired; tax 0 (VAT off); coupons captured but not applied at checkout (M5). Analytics still buffer-only (TD-015) |
 
 ---
 
@@ -45,7 +45,7 @@ Shipped batches: ✅ B1 data+seed+repositories · ✅ B2 Category/PLP · ✅ B3 
 
 ### M2 — Commerce Core *(first revenue — in progress)*
 **Goal:** customers can pay. Cart, checkout, orders, **COD + Khalti**, invoices, order emails (Resend), inventory decrement, stock reservation.
-Batches: ✅ **B1 Cart Foundation** (`features/cart` — guest cart, server-authoritative pricing/stock, optimistic client, drawer + `/cart`; [ADR-0009](ADR/0009-cart-foundation.md)) · ⏳ B2 Checkout (address → COD/Khalti → order, **stock reservation + idempotency**) · B3 Order confirmation + emails.
+Batches: ✅ **B1 Cart Foundation** (`features/cart`; [ADR-0009](ADR/0009-cart-foundation.md)) · ✅ **B2 Checkout** (`features/checkout` — transactional order creation, atomic oversell guard, idempotency, COD live + Khalti stub, address/shipping/payment, `/checkout` + `/order/[orderNumber]`; [ADR-0010](ADR/0010-checkout-order-transaction.md)) · ⏳ B3 Order emails (Resend) + order lifecycle/admin · then Khalti gateway wiring.
 
 ### M3 — Accounts
 Auth (Better Auth), profile, multiple addresses, order history, wishlist, notifications.

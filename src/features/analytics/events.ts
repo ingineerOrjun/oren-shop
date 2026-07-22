@@ -46,6 +46,14 @@ export type AnalyticsEvent =
   | { name: "quantity_changed"; variant_id: string; quantity: number }
   | { name: "cart_cleared"; item_count: number }
   | { name: "coupon_attempted"; code_length: number }
-  | { name: "checkout_started"; item_count: number; subtotal_paisa: number };
+  | { name: "checkout_started"; item_count: number; subtotal_paisa: number }
+  // Checkout (M2-B2)
+  | { name: "address_completed"; province: string }
+  | { name: "shipping_selected"; zone: "valley" | "outside_valley"; fee_paisa: number }
+  | { name: "payment_selected"; method: "cod" | "khalti" | "esewa" }
+  | { name: "payment_completed"; method: "cod" | "khalti" | "esewa" }
+  | { name: "payment_failed"; method: "cod" | "khalti" | "esewa"; reason: string }
+  | { name: "order_created"; order_number: string; item_count: number; grand_total_paisa: number; payment_method: string }
+  | { name: "order_failed"; reason: string };
 
 export type AnalyticsEventName = AnalyticsEvent["name"];
