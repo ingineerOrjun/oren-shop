@@ -27,7 +27,7 @@ const ADDRESS: ShippingAddress = {
   landmark: "Near City Hall",
 };
 
-const COD = { methodId: "cod", prismaMethod: "COD", initialStatus: "PENDING" } as const;
+const COD = { methodId: "cod", prismaMethod: "COD", initialStatus: "PENDING", settlement: "on_delivery" } as const;
 const shipping = quoteShipping(ADDRESS.district);
 
 async function main() {

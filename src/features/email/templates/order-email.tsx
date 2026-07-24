@@ -100,6 +100,32 @@ export const ORDER_EMAIL_CONTENT: Record<OrderEmailType, Content> = {
     cta: "View your order",
     showItems: false,
   },
+  PAYMENT_SUCCESSFUL: {
+    subject: (o) => `Payment received for order ${o.orderNumber}`,
+    preview: (o) => `Payment successful — order ${o.orderNumber} confirmed`,
+    heading: "Payment received — thank you!",
+    message: "We've received your online payment and confirmed your order. Here's your receipt.",
+    cta: "View your order",
+    showItems: true,
+  },
+  PAYMENT_FAILED: {
+    subject: (o) => `Payment failed for order ${o.orderNumber}`,
+    preview: (o) => `Payment didn't go through — order ${o.orderNumber}`,
+    heading: "Your payment didn't go through",
+    message:
+      "We couldn't complete your online payment, so this order was cancelled and nothing was charged. You can place the order again anytime.",
+    cta: "Try again",
+    showItems: false,
+  },
+  PAYMENT_EXPIRED: {
+    subject: (o) => `Payment window expired for order ${o.orderNumber}`,
+    preview: (o) => `Payment expired — order ${o.orderNumber}`,
+    heading: "Your payment window expired",
+    message:
+      "Your reserved items were held for 15 minutes and the payment wasn't completed in time, so the order was cancelled. Nothing was charged — feel free to order again.",
+    cta: "Shop again",
+    showItems: false,
+  },
 };
 
 function money(paisa: number) {

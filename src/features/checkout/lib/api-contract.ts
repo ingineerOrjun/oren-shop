@@ -37,6 +37,14 @@ export interface CheckoutRequestBody {
   idempotencyKey: string;
 }
 
+/**
+ * Result of a checkout. COD settles immediately (`confirmed` → confirmation
+ * page); a gateway method (Khalti) returns a `redirect` to the payment page.
+ */
+export type CheckoutOutcome =
+  | { kind: "confirmed"; order: OrderConfirmation }
+  | { kind: "redirect"; redirectUrl: string; orderNumber: string };
+
 export interface ApiOk<T> {
   ok: true;
   data: T;

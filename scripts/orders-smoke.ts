@@ -27,7 +27,7 @@ const ADDRESS: ShippingAddress = {
   ward: "10",
   street: "Baneshwor",
 };
-const COD = { methodId: "cod", prismaMethod: "COD", initialStatus: "PENDING" } as const;
+const COD = { methodId: "cod", prismaMethod: "COD", initialStatus: "PENDING", settlement: "on_delivery" } as const;
 const shipping = quoteShipping(ADDRESS.district);
 
 // Synchronous email queue: collect the fire-and-forget jobs so we can await them.
@@ -122,10 +122,10 @@ async function main() {
     await transitionOrderStatus(on2, "cancelled");
     await drainEmails();
     const stockAfterCancel = (await db.productVariant.findUnique({ where: { id: variant.id }, select: { stockOnHand: true } }))!.stockOnHand;
-    const releaseMoves = await db.inventoryMovement.count({ where: { reference: id2, reason: "RELEASE" } });
+    const returnMoves = await db.inventoryMovement.count({ where: { reference: id2, reason: "RETURN" } });
     const cancelledEmail = await db.orderEmail.count({ where: { orderId: id2, type: "ORDER_CANCELLED" } });
-    console.log(`cancel: stock ${stockAfterSecond} → ${stockAfterCancel} (restored to ${stockBaseline}); RELEASE=${releaseMoves}; cancelledEmail=${cancelledEmail}`);
-    if (stockAfterCancel !== stockBaseline || releaseMoves !== 1 || cancelledEmail !== 1) throw new Error("cancel/restore failed");
+    console.log(`cancel: stock ${stockAfterSecond} → ${stockAfterCancel} (restored to ${stockBaseline}); RETURN=${returnMoves}; cancelledEmail=${cancelledEmail}`);
+    if (stockAfterCancel !== stockBaseline || returnMoves !== 1 || cancelledEmail !== 1) throw new Error("cancel/restore failed");
 
     console.log("ORDERS_SMOKE_PASSED");
   } finally {

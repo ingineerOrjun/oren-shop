@@ -6,12 +6,14 @@
 export type OrderErrorCode =
   | "ORDER_NOT_FOUND"
   | "INVALID_TRANSITION" // illegal status change (state machine)
+  | "PAYMENT_PENDING" // gateway payment unresolved — cancel via the payment flow
   | "FORBIDDEN" // not authorized to view/act on this order
   | "INVALID_REQUEST";
 
 const STATUS: Record<OrderErrorCode, number> = {
   ORDER_NOT_FOUND: 404,
   INVALID_TRANSITION: 409,
+  PAYMENT_PENDING: 409,
   FORBIDDEN: 403,
   INVALID_REQUEST: 422,
 };

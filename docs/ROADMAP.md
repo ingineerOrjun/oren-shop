@@ -13,11 +13,11 @@
 
 | | |
 |---|---|
-| **Current milestone** | **M2 — Commerce** *(in progress)* — buy → pay → track; **COD purchase + post-purchase live** |
-| **Current task** | **M2-B3 (Order Management, Emails & Customer Orders) COMPLETE** ✅ — `features/orders` (state machine, history/detail, admin) + `features/email` (Resend + templates + queue) |
-| **Next task** | **M2-B4 — Khalti gateway** (activates the payment stub + async reservation) · then **M3 — Accounts** (Better Auth → real admin RBAC, authenticated order history) |
-| **Last shipped** | M2-B3 — `features/orders` + `features/email` ([ADR-0011](ADR/0011-order-lifecycle-emails-admin.md)): order state machine (cancel-before-ship / refund-after-deliver), transactional+audited+stock-safe status changes, customer order history/detail with timeline, **7** Resend emails (log fallback) with a **no-duplicate** guarantee, admin order management (`/admin/orders`). 398 tests; PRR passed; `scripts/orders-smoke.ts` verifies full lifecycle + all 7 emails + audit + dedup + cancel-restores-stock; **fully browser-verified** (all flows, all 7 emails, light+dark, mobile+desktop) |
-| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`). Emails use the **log provider** until `RESEND_API_KEY` is set (pipeline verified). Admin is a **shared-secret** gate (`ADMIN_ACCESS_TOKEN`; dev token `oren-dev-admin`) until Better Auth RBAC (M3). Khalti still a stub; tax 0; coupons M5; analytics buffer-only (TD-015) |
+| **Current milestone** | **M2 — Commerce** *(in progress)* — buy → pay → track; **COD + Khalti purchase + post-purchase live** |
+| **Current task** | **M2-B4 (Khalti Payment Integration) COMPLETE** ✅ — `features/payment` (gateway + mock), stock reservation (reserve→commit/release), idempotent verification, retry/expiry, payment emails, admin/customer payment UI |
+| **Next task** | **M3 — Accounts** (Better Auth): real admin RBAC (replaces the shared-secret gate), authenticated order history, signed magic-link order emails. Also: set `RESEND_API_KEY` + `KHALTI_SECRET_KEY` for prod, durable email queue + reservation-expiry cron |
+| **Last shipped** | M2-B4 — `features/payment` ([ADR-0012](ADR/0012-khalti-payment-stock-reservation.md)): Khalti gateway (real + local mock), **stock reservation** (reserve→commit/release, 15-min expiry), **idempotent + retry-safe + duplicate-callback-proof** verification (server-to-server, amount-verified), 3 payment emails, retry/cancel, admin/customer payment visibility. Centralized inventory writes; COD unchanged. **Resolves R-006/TD-020.** 416 tests; PRR passed; `scripts/payment-smoke.ts` verifies reserve/commit/idempotency/release/expiry/tamper; browser-verified end-to-end |
+| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`). **Khalti uses a local sandbox mock** until `KHALTI_SECRET_KEY` is set (flow verified). Emails use the **log provider** until `RESEND_API_KEY`. Admin is a **shared-secret** gate (dev token `oren-dev-admin`) until M3. Reservation-expiry release is lazy/callable — needs a cron in prod (TD-028). Tax 0; coupons M5; analytics buffer-only (TD-015) |
 
 ---
 
@@ -45,7 +45,7 @@ Shipped batches: ✅ B1 data+seed+repositories · ✅ B2 Category/PLP · ✅ B3 
 
 ### M2 — Commerce Core *(first revenue — in progress)*
 **Goal:** customers can pay. Cart, checkout, orders, **COD + Khalti**, invoices, order emails (Resend), inventory decrement, stock reservation.
-Batches: ✅ **B1 Cart Foundation** ([ADR-0009](ADR/0009-cart-foundation.md)) · ✅ **B2 Checkout** (transactional order, oversell guard, idempotency, COD + Khalti stub; [ADR-0010](ADR/0010-checkout-order-transaction.md)) · ✅ **B3 Order Management + Emails** (`features/orders` state machine + history/detail + admin; `features/email` Resend + templates + queue; [ADR-0011](ADR/0011-order-lifecycle-emails-admin.md)) · ⏳ B4 Khalti gateway wiring.
+Batches: ✅ **B1 Cart Foundation** ([ADR-0009](ADR/0009-cart-foundation.md)) · ✅ **B2 Checkout** (transactional order, oversell guard, idempotency, COD + Khalti stub; [ADR-0010](ADR/0010-checkout-order-transaction.md)) · ✅ **B3 Order Management + Emails** (`features/orders` + `features/email`; [ADR-0011](ADR/0011-order-lifecycle-emails-admin.md)) · ✅ **B4 Khalti Payment** (`features/payment` — gateway + stock reservation + idempotent verification + payment emails; [ADR-0012](ADR/0012-khalti-payment-stock-reservation.md)). **M2 payment story complete (COD + Khalti).**
 
 ### M3 — Accounts
 Auth (Better Auth), profile, multiple addresses, order history, wishlist, notifications.

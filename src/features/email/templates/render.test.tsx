@@ -37,7 +37,7 @@ describe("renderOrderEmail", () => {
     expect(html).not.toContain("Wireless Earbuds");
   });
 
-  it("renders all 7 lifecycle emails with a correct, unique subject", async () => {
+  it("renders all 10 transactional emails with a correct, unique subject", async () => {
     const cases: [OrderEmailType, RegExp][] = [
       ["ORDER_RECEIVED", /received/i],
       ["ORDER_CONFIRMED", /confirmed/i],
@@ -46,6 +46,9 @@ describe("renderOrderEmail", () => {
       ["ORDER_OUT_FOR_DELIVERY", /out for delivery/i],
       ["ORDER_DELIVERED", /delivered/i],
       ["ORDER_CANCELLED", /cancelled/i],
+      ["PAYMENT_SUCCESSFUL", /payment received/i],
+      ["PAYMENT_FAILED", /payment failed/i],
+      ["PAYMENT_EXPIRED", /expired/i],
     ];
     const subjects = new Set<string>();
     for (const [type, re] of cases) {

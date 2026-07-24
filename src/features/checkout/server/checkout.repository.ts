@@ -16,6 +16,7 @@
 
 import { computeCartTotals, type CartLine, type CartTotals } from "@/domain/cart";
 import type { PaymentMethodId } from "@/domain/payment";
+import { inventoryRepository, isInventoryError, type StockItem } from "@/features/inventory";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 
@@ -24,7 +25,10 @@ import { quoteShipping, type ShippingQuote } from "../domain/shipping";
 import { formatOrderNumber } from "../domain/order-number";
 import { CheckoutError } from "../lib/errors";
 import type { OrderConfirmation } from "../lib/api-contract";
-import type { PrismaPaymentMethod, PrismaPaymentStatus } from "../payment/provider";
+import type { PaymentSettlement, PrismaPaymentMethod, PrismaPaymentStatus } from "../payment/provider";
+
+/** How long a gateway reservation is held before it auto-releases (M2-B4). */
+export const RESERVATION_TTL_MS = 15 * 60 * 1000;
 import {
   CHECKOUT_CART_ITEM_SELECT,
   type CheckoutCartItemRow,
@@ -41,7 +45,12 @@ export interface CreateOrderInput {
   cartId: string;
   address: ShippingAddress;
   shipping: ShippingQuote;
-  payment: { methodId: PaymentMethodId; prismaMethod: PrismaPaymentMethod; initialStatus: PrismaPaymentStatus };
+  payment: {
+    methodId: PaymentMethodId;
+    prismaMethod: PrismaPaymentMethod;
+    initialStatus: PrismaPaymentStatus;
+    settlement: PaymentSettlement;
+  };
   idempotencyKey: string;
   userId?: string | null;
 }
@@ -50,8 +59,12 @@ export interface CreateOrderResult {
   confirmation: OrderConfirmation;
   /** True when an existing order was returned for a repeated idempotency key. */
   replayed: boolean;
-  /** The new order's id — present only on a fresh create (for the received email). */
+  /** The new order's id — present only on a fresh create. */
   orderId?: string;
+  /** How the order settles — the service initiates the gateway for `gateway`. */
+  settlement?: PaymentSettlement;
+  /** Grand total (paisa) — for gateway initiation. */
+  amountInPaisa?: number;
 }
 
 /** Whether a Prisma error is a unique-constraint violation on a field. */
@@ -163,19 +176,18 @@ export const checkoutRepository = {
             data: items.map((it) => ({ orderId: order.id, ...it })),
           });
 
-          // Atomic oversell guard: only decrement when enough stock remains.
-          // A losing race matches 0 rows → throw → the whole order rolls back.
-          for (const it of items) {
-            const dec = await tx.productVariant.updateMany({
-              where: { id: it.variantId, deletedAt: null, stockOnHand: { gte: it.quantity } },
-              data: { stockOnHand: { decrement: it.quantity } },
-            });
-            if (dec.count !== 1) {
-              throw new CheckoutError("OUT_OF_STOCK", `"${it.titleSnapshot}" is out of stock.`);
-            }
-            await tx.inventoryMovement.create({
-              data: { variantId: it.variantId, delta: -it.quantity, reason: "SALE", reference: order.id },
-            });
+          // Stock: COD sells immediately; a gateway order RESERVES (holds) stock
+          // until payment is verified. Both are atomic + oversell-safe.
+          const stockItems: StockItem[] = items.map((it) => ({
+            variantId: it.variantId,
+            quantity: it.quantity,
+            title: it.titleSnapshot,
+          }));
+          const isGateway = input.payment.settlement === "gateway";
+          if (isGateway) {
+            await inventoryRepository.reserve(tx, stockItems, order.id);
+          } else {
+            await inventoryRepository.sell(tx, stockItems, order.id);
           }
 
           await tx.payment.create({
@@ -185,6 +197,8 @@ export const checkoutRepository = {
               status: input.payment.initialStatus,
               amountInPaisa: totals.totalPaisa,
               currency: "NPR",
+              provider: isGateway ? input.payment.methodId : null,
+              reservationExpiresAt: isGateway ? new Date(Date.now() + RESERVATION_TTL_MS) : null,
               idempotencyKey: input.idempotencyKey,
             },
           });
@@ -194,6 +208,7 @@ export const checkoutRepository = {
 
           return {
             orderId: order.id,
+            amountInPaisa: totals.totalPaisa,
             confirmation: buildConfirmation({
               orderNumber,
               placedAt: order.placedAt,
@@ -206,7 +221,13 @@ export const checkoutRepository = {
           };
         });
 
-        return { confirmation: created.confirmation, replayed: false, orderId: created.orderId };
+        return {
+          confirmation: created.confirmation,
+          replayed: false,
+          orderId: created.orderId,
+          settlement: input.payment.settlement,
+          amountInPaisa: created.amountInPaisa,
+        };
       } catch (error) {
         if (isUniqueViolation(error, "orderNumber")) continue; // regenerate + retry
         if (isUniqueViolation(error, "idempotencyKey")) {
@@ -214,6 +235,8 @@ export const checkoutRepository = {
           const found = await this.findByIdempotencyKey(input.idempotencyKey);
           if (found) return { confirmation: found, replayed: true };
         }
+        // A reserve/sell shortfall → the checkout OUT_OF_STOCK error (409).
+        if (isInventoryError(error)) throw new CheckoutError("OUT_OF_STOCK", error.message);
         throw error; // CheckoutError (rolled back) or unexpected — propagate
       }
     }

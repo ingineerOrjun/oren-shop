@@ -37,7 +37,22 @@ export interface AdminOrderListItem extends OrderListItem {
   paymentLabel: string;
 }
 
-/** Full order for the detail page (timeline + items + money + address). */
+/** Payment view for an order (customer receipt + admin visibility). */
+export interface OrderPaymentInfo {
+  method: PaymentMethodId;
+  label: string;
+  /** Domain payment status. */
+  status: "pending" | "authorized" | "paid" | "failed" | "cancelled" | "refunded";
+  /** Khalti (or other gateway) payment awaiting the customer — show pay/cancel. */
+  isGatewayPending: boolean;
+  /** Gateway payment reference (Khalti pidx). */
+  gatewayRef?: string;
+  /** Gateway transaction id on success. */
+  transactionId?: string;
+  paidAt?: string;
+}
+
+/** Full order for the detail page (timeline + items + money + address + payment). */
 export interface OrderDetail {
   orderNumber: string;
   status: OrderStatus;
@@ -47,6 +62,7 @@ export interface OrderDetail {
   shippingAddress: OrderAddress;
   paymentMethod: PaymentMethodId;
   paymentLabel: string;
+  payment: OrderPaymentInfo;
   etaLabel: string;
   /** Status trail with timestamps (from the audit log). */
   timeline: OrderTimelineStep[];

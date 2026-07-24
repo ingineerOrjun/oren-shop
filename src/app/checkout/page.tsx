@@ -5,6 +5,7 @@ import * as React from "react";
 import { Container } from "@/components/ui/container";
 import { getSessionCart } from "@/features/cart";
 import { CheckoutFlow } from "@/features/checkout/components/checkout-flow";
+import { isMockGateway } from "@/features/payment";
 
 /**
  * `/checkout` — the checkout flow. Server-guards an empty cart (→ `/cart`); the
@@ -25,7 +26,7 @@ export default async function CheckoutPage() {
     <Container asChild className="py-8 md:py-10">
       <main>
         <h1 className="mb-6 text-2xl font-bold tracking-[-0.01em] md:text-3xl">Checkout</h1>
-        <CheckoutFlow />
+        <CheckoutFlow khaltiSandbox={isMockGateway()} />
       </main>
     </Container>
   );

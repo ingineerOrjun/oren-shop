@@ -49,18 +49,25 @@ function post(body: unknown): Request {
 beforeEach(() => vi.clearAllMocks());
 
 describe("POST /api/checkout", () => {
-  it("creates an order (201) and returns the confirmation", async () => {
-    vi.mocked(service.placeOrder).mockResolvedValue({ confirmation: CONFIRMATION, replayed: false });
+  it("creates a COD order (201) and returns the confirmed outcome", async () => {
+    vi.mocked(service.placeOrder).mockResolvedValue({ kind: "confirmed", order: CONFIRMATION });
     const res = await POST(post(VALID_BODY));
     expect(res.status).toBe(201);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    await expect(res.json()).resolves.toEqual({ ok: true, data: CONFIRMATION });
+    await expect(res.json()).resolves.toEqual({ ok: true, data: { kind: "confirmed", order: CONFIRMATION } });
   });
 
-  it("returns 200 (not 201) when replaying an idempotent request", async () => {
-    vi.mocked(service.placeOrder).mockResolvedValue({ confirmation: CONFIRMATION, replayed: true });
-    const res = await POST(post(VALID_BODY));
+  it("returns 200 + a redirect outcome for a gateway (Khalti) order", async () => {
+    vi.mocked(service.placeOrder).mockResolvedValue({
+      kind: "redirect",
+      redirectUrl: "https://khalti/pay/xyz",
+      orderNumber: "ORN-2026-ABC123",
+    });
+    const res = await POST(post({ ...VALID_BODY, paymentMethod: "khalti" }));
     expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.data.kind).toBe("redirect");
+    expect(json.data.redirectUrl).toContain("khalti");
   });
 
   it("rejects an invalid body with 422 and never calls the service", async () => {

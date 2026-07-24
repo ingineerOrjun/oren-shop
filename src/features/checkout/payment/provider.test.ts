@@ -15,11 +15,12 @@ describe("codProvider", () => {
   });
 });
 
-describe("khaltiProvider (stub)", () => {
-  it("is declared as a gateway method but not yet usable", () => {
+describe("khaltiProvider", () => {
+  it("is a usable gateway method starting PENDING (M2-B4)", () => {
     expect(khaltiProvider.prismaMethod).toBe("KHALTI");
     expect(khaltiProvider.settlement).toBe("gateway");
-    expect(() => khaltiProvider.assertUsable()).toThrow(PaymentUnavailableError);
+    expect(khaltiProvider.initialStatus).toBe("PENDING");
+    expect(() => khaltiProvider.assertUsable()).not.toThrow();
   });
 });
 

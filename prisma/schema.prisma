@@ -44,6 +44,9 @@ enum OrderEmailType {
   ORDER_OUT_FOR_DELIVERY
   ORDER_DELIVERED
   ORDER_CANCELLED
+  PAYMENT_SUCCESSFUL
+  PAYMENT_FAILED
+  PAYMENT_EXPIRED
 }
 
 enum EmailDeliveryStatus {
@@ -80,11 +83,12 @@ enum ShipmentStatus {
 // Reason codes for the inventory ledger. Stock only ever changes via a movement.
 enum InventoryReason {
   PURCHASE // stock received
-  SALE // sold/fulfilled
-  RETURN // customer return restocked
+  SALE // sold/fulfilled (COD: decremented at order creation)
+  RETURN // customer return restocked (cancel of a committed sale)
   ADJUSTMENT // manual correction (count, loss)
-  RESERVATION // held for an in-progress checkout
-  RELEASE // reservation released (cart abandoned / order cancelled)
+  RESERVATION // held for an in-progress gateway checkout (stockReserved += qty)
+  COMMIT // reservation converted to a sale on payment success (M2-B4)
+  RELEASE // reservation released (payment failed/expired/cancelled)
   DAMAGE // written off
 }
 
@@ -551,10 +555,12 @@ model Payment {
   amountInPaisa  Int
   currency       String        @default("NPR")
   provider       String? // "khalti", "esewa", ...
-  providerRef    String? // gateway transaction id
+  providerRef    String? // gateway payment identifier (Khalti pidx)
+  transactionId  String? // gateway transaction id on success (M2-B4)
   idempotencyKey String?       @unique
+  reservationExpiresAt DateTime? // when a pending gateway reservation auto-releases (M2-B4)
   paidAt         DateTime?
-  rawPayload     Json? // gateway callback payload for audit
+  rawPayload     Json? // gateway lookup/callback payload for audit
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -562,6 +568,8 @@ model Payment {
 
   @@index([orderId])
   @@index([status])
+  @@index([providerRef])
+  @@index([status, reservationExpiresAt]) // expiry sweep of pending reservations
 }
 
 model Shipment {

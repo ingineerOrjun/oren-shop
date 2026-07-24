@@ -13,7 +13,10 @@ export type OrderEmailType =
   | "ORDER_SHIPPED"
   | "ORDER_OUT_FOR_DELIVERY"
   | "ORDER_DELIVERED"
-  | "ORDER_CANCELLED";
+  | "ORDER_CANCELLED"
+  | "PAYMENT_SUCCESSFUL"
+  | "PAYMENT_FAILED"
+  | "PAYMENT_EXPIRED";
 
 /** A rendered message ready to send. */
 export interface EmailMessage {

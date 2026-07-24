@@ -9,6 +9,7 @@
  */
 
 import { ORDER_STATUS_FROM_PRISMA, orderStatusToPrisma, type OrderStatus } from "@/domain/order";
+import { inventoryRepository } from "@/features/inventory";
 import { db } from "@/server/db";
 
 import { getTimeline, InvalidTransitionError, transition } from "../domain/state-machine";
@@ -22,9 +23,7 @@ import {
   toOrderDetail,
   toOrderListItem,
 } from "./mappers";
-
-/** Audit action for a status change. Metadata carries `{ from, to }` (Prisma enums). */
-const ACTION_STATUS_CHANGED = "order.status_changed";
+import { ACTION_STATUS_CHANGED, writeStatusChange } from "./status-writer";
 
 export interface AdminOrderQuery {
   search?: string;
@@ -137,7 +136,13 @@ export const orderRepository = {
   async updateStatus(orderNumber: string, to: OrderStatus, actorId?: string | null): Promise<StatusChangeResult> {
     const order = await db.order.findUnique({
       where: { orderNumber },
-      select: { id: true, status: true, shipToEmail: true, items: { select: { variantId: true, quantity: true } } },
+      select: {
+        id: true,
+        status: true,
+        shipToEmail: true,
+        items: { select: { variantId: true, quantity: true, titleSnapshot: true } },
+        payments: { orderBy: { createdAt: "desc" }, take: 1, select: { method: true, status: true } },
+      },
     });
     if (!order) throw new OrderError("ORDER_NOT_FOUND", "Order not found.");
 
@@ -151,30 +156,24 @@ export const orderRepository = {
       throw e;
     }
 
-    await db.$transaction(async (tx) => {
-      await tx.order.update({ where: { id: order.id }, data: { status: orderStatusToPrisma(to) as never } });
-      await tx.auditLog.create({
-        data: {
-          action: ACTION_STATUS_CHANGED,
-          entityType: "Order",
-          entityId: order.id,
-          actorId: actorId ?? null,
-          metadata: { from: order.status, to: orderStatusToPrisma(to) },
-        },
-      });
+    // A gateway order whose payment is still pending holds *reserved* stock — its
+    // cancellation must go through the payment flow (release + refund the hold),
+    // not this committed-stock path. Guard against inflating stock.
+    const payment = order.payments[0];
+    const reservedPending = payment?.method === "KHALTI" && payment?.status === "PENDING";
+    if (to === "cancelled" && reservedPending) {
+      throw new OrderError("PAYMENT_PENDING", "This order's payment is still pending — cancel it from the payment step.");
+    }
 
-      // Cancellation before shipping → return the reserved units to stock.
+    const stockItems = order.items
+      .filter((it): it is { variantId: string; quantity: number; titleSnapshot: string } => Boolean(it.variantId))
+      .map((it) => ({ variantId: it.variantId, quantity: it.quantity, title: it.titleSnapshot }));
+
+    await db.$transaction(async (tx) => {
+      await writeStatusChange(tx, order.id, order.status, orderStatusToPrisma(to), actorId ?? null);
+      // Cancelling a committed sale (COD, or a paid gateway order) returns stock.
       if (to === "cancelled") {
-        for (const item of order.items) {
-          if (!item.variantId) continue;
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: { stockOnHand: { increment: item.quantity } },
-          });
-          await tx.inventoryMovement.create({
-            data: { variantId: item.variantId, delta: item.quantity, reason: "RELEASE", reference: order.id, note: "order cancelled" },
-          });
-        }
+        await inventoryRepository.restock(tx, stockItems, order.id);
       }
       // Refund: no stock change (goods already delivered).
     });

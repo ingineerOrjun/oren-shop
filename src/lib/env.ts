@@ -33,6 +33,11 @@ export const serverEnvSchema = z.object({
   // Unset in development falls back to a well-known dev token; unset in
   // production locks admin (fail closed).
   ADMIN_ACCESS_TOKEN: z.string().optional(),
+  // Khalti gateway (M2-B4). Without KHALTI_SECRET_KEY the payment feature uses a
+  // local mock gateway (sandbox pay/fail page) so the flow is fully verifiable
+  // without live credentials. `KHALTI_BASE_URL` defaults to Khalti's API host.
+  KHALTI_SECRET_KEY: z.string().optional(),
+  KHALTI_BASE_URL: z.string().optional(),
   // Future (validated as introduced): KHALTI_* (M2), BETTER_AUTH_* (M3), R2_* (later).
 });
 

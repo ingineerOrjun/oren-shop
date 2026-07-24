@@ -51,6 +51,7 @@ export type AnalyticsEvent =
   | { name: "address_completed"; province: string }
   | { name: "shipping_selected"; zone: "valley" | "outside_valley"; fee_paisa: number }
   | { name: "payment_selected"; method: "cod" | "khalti" | "esewa" }
+  | { name: "payment_initiated"; method: "cod" | "khalti" | "esewa"; order_number: string }
   | { name: "payment_completed"; method: "cod" | "khalti" | "esewa" }
   | { name: "payment_failed"; method: "cod" | "khalti" | "esewa"; reason: string }
   | { name: "order_created"; order_number: string; item_count: number; grand_total_paisa: number; payment_method: string }

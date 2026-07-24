@@ -61,7 +61,11 @@ export const ORDER_DETAIL_SELECT = {
       product: { select: { slug: true, images: IMAGE_SELECT } },
     },
   },
-  payments: { orderBy: { createdAt: "desc" }, take: 1, select: { method: true } },
+  payments: {
+    orderBy: { createdAt: "desc" },
+    take: 1,
+    select: { method: true, status: true, providerRef: true, transactionId: true, paidAt: true },
+  },
 } as const;
 
 type ListRow = {
@@ -118,7 +122,22 @@ type DetailRow = {
     quantity: number;
     product: { slug: string; images: { url: string }[] } | null;
   }[];
-  payments: { method: string }[];
+  payments: {
+    method: string;
+    status: string;
+    providerRef: string | null;
+    transactionId: string | null;
+    paidAt: Date | null;
+  }[];
+};
+
+const PAYMENT_STATUS_FROM_PRISMA: Record<string, OrderDetail["payment"]["status"]> = {
+  PENDING: "pending",
+  AUTHORIZED: "authorized",
+  PAID: "paid",
+  FAILED: "failed",
+  CANCELLED: "cancelled",
+  REFUNDED: "refunded",
 };
 
 function toAddress(row: DetailRow): OrderAddress {
@@ -156,7 +175,10 @@ export function toOrderDetail(row: DetailRow, timeline: OrderTimelineStep[]): Or
     taxPaisa: row.taxInPaisa,
     totalPaisa: row.grandTotalInPaisa,
   };
-  const method = paymentMethodFromPrisma(row.payments[0]?.method ?? "COD");
+  const p = row.payments[0];
+  const method = paymentMethodFromPrisma(p?.method ?? "COD");
+  const paymentStatus = PAYMENT_STATUS_FROM_PRISMA[p?.status ?? "PENDING"] ?? "pending";
+  const isGatewayPending = p?.method === "KHALTI" && p?.status === "PENDING";
 
   return {
     orderNumber: row.orderNumber,
@@ -167,8 +189,18 @@ export function toOrderDetail(row: DetailRow, timeline: OrderTimelineStep[]): Or
     shippingAddress: toAddress(row),
     paymentMethod: method,
     paymentLabel: paymentLabel(method),
+    payment: {
+      method,
+      label: paymentLabel(method),
+      status: paymentStatus,
+      isGatewayPending,
+      gatewayRef: p?.providerRef ?? undefined,
+      transactionId: p?.transactionId ?? undefined,
+      paidAt: p?.paidAt?.toISOString(),
+    },
     etaLabel: estimateDelivery(row.shipToDistrict).label,
     timeline,
-    canCancel: isCancellable(status),
+    // A gateway order awaiting payment is cancelled via the payment flow, not here.
+    canCancel: isCancellable(status) && !isGatewayPending,
   };
 }

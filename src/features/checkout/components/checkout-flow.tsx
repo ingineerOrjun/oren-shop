@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 import type { ShippingAddress } from "../domain/address";
 import { quoteShipping } from "../domain/shipping";
-import type { ApiResponse, OrderConfirmation } from "../lib/api-contract";
+import type { ApiResponse, CheckoutOutcome } from "../lib/api-contract";
 import { AddressForm } from "./address-form";
 import { OrderSummaryAside } from "./order-summary-aside";
 
@@ -31,8 +31,8 @@ const STEPS = ["Review", "Address", "Delivery", "Payment"] as const;
  * and returns the created order, then we hard-navigate to its confirmation
  * (fresh cart state). Analytics fire per step.
  */
-export function CheckoutFlow() {
-  const { lines, itemCount, isReady, updateQuantity, removeItem } = useCart();
+export function CheckoutFlow({ khaltiSandbox = false }: { khaltiSandbox?: boolean }) {
+  const { lines, itemCount, isReady, totals, updateQuantity, removeItem } = useCart();
   const [step, setStep] = React.useState(0);
   const [address, setAddress] = React.useState<ShippingAddress | null>(null);
   const [method, setMethod] = React.useState<PaymentMethodId>("cod");
@@ -74,10 +74,10 @@ export function CheckoutFlow() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ address, paymentMethod: method, idempotencyKey: idempotencyKey() }),
       });
-      const json = (await res.json()) as ApiResponse<OrderConfirmation>;
+      const json = (await res.json()) as ApiResponse<CheckoutOutcome>;
 
       if (!json.ok) {
-        if (json.error.code === "PAYMENT_UNAVAILABLE") {
+        if (json.error.code === "PAYMENT_UNAVAILABLE" || json.error.code === "GATEWAY_ERROR") {
           track({ name: "payment_failed", method, reason: json.error.code });
         } else {
           track({ name: "order_failed", reason: json.error.code });
@@ -87,17 +87,26 @@ export function CheckoutFlow() {
         return;
       }
 
-      const order = json.data;
-      track({ name: "payment_completed", method });
+      const outcome = json.data;
+      const orderNumber = outcome.kind === "confirmed" ? outcome.order.orderNumber : outcome.orderNumber;
       track({
         name: "order_created",
-        order_number: order.orderNumber,
-        item_count: order.totals.itemCount,
-        grand_total_paisa: order.totals.totalPaisa,
+        order_number: orderNumber,
+        item_count: totals.itemCount,
+        grand_total_paisa: totals.totalPaisa,
         payment_method: method,
       });
-      // Hard navigation → server-rendered confirmation + reset cart context.
-      window.location.href = `/order/${order.orderNumber}`;
+
+      // Gateway (Khalti): redirect to the payment page.
+      if (outcome.kind === "redirect") {
+        track({ name: "payment_initiated", method, order_number: orderNumber });
+        window.location.href = outcome.redirectUrl;
+        return;
+      }
+
+      // COD: confirmed → hard navigation to the server-rendered confirmation.
+      track({ name: "payment_completed", method });
+      window.location.href = `/order/${orderNumber}`;
     } catch {
       track({ name: "order_failed", reason: "network" });
       setError("Something went wrong placing your order. Please try again.");
@@ -212,9 +221,12 @@ export function CheckoutFlow() {
                   />
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">
-                Online payment (Khalti) is coming soon — Cash on Delivery is available now.
-              </p>
+              {method === "khalti" && (
+                <p className="text-xs text-muted-foreground">
+                  You&apos;ll be redirected to Khalti to pay securely, then returned here.
+                  {khaltiSandbox && " (Sandbox mode — no real charge.)"}
+                </p>
+              )}
 
               {error && (
                 <p role="alert" className="text-sm font-medium text-destructive">
@@ -224,10 +236,12 @@ export function CheckoutFlow() {
 
               <Button size="lg" fullWidth loading={submitting} onClick={placeOrder}>
                 <ShieldCheck aria-hidden="true" />
-                Place order
+                {method === "khalti" ? "Pay with Khalti" : "Place order"}
               </Button>
               <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                By placing your order you agree to pay on delivery. Prices confirmed by Oren Shop.
+                {method === "khalti"
+                  ? "Prices confirmed by Oren Shop. Stock held for 15 minutes while you pay."
+                  : "By placing your order you agree to pay on delivery. Prices confirmed by Oren Shop."}
               </p>
             </section>
           )}

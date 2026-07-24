@@ -61,8 +61,9 @@ All typed in `features/analytics/events.ts` and fired via `track()`.
 | `address_completed` | Address step done | `province` (coarse geo, not PII) |
 | `shipping_selected` | Delivery step | `zone` (valley/outside_valley), `fee_paisa` |
 | `payment_selected` | Method chosen | `method` (cod/khalti/esewa) |
-| `payment_completed` | COD accepted | `method` |
-| `payment_failed` | Method unusable/failed | `method`, `reason` |
+| `payment_initiated` | Redirected to a gateway (Khalti) | `method`, `order_number` |
+| `payment_completed` | COD accepted, or gateway payment verified (from the order landing) | `method` |
+| `payment_failed` | Method unusable, or gateway payment failed/cancelled | `method`, `reason` |
 | `order_created` | Order placed | `order_number`, `item_count`, `grand_total_paisa`, `payment_method` |
 | `order_failed` | Order creation failed | `reason` |
 
@@ -78,8 +79,10 @@ All typed in `features/analytics/events.ts` and fired via `track()`.
 
 Note: `packed` / `out_for_delivery` / `processing` transitions send their email (except processing) but don't yet emit a distinct lifecycle analytics event — the four above cover the commercially-meaningful milestones.
 
+Gateway (Khalti, M2-B4): `payment_initiated` fires on the redirect; `payment_completed`/`payment_failed` fire from the order landing page (`?payment=success|failed`) via a `TrackEvent` island (the settlement itself is server-side).
+
 ### Derived metrics / dashboards (M2)
-- **Purchase funnel**: `checkout_started` → `address_completed` → `shipping_selected` → `payment_selected` → `order_created` (drop-off per step).
+- **Purchase funnel**: `checkout_started` → `address_completed` → `shipping_selected` → `payment_selected` → (`payment_initiated` for gateway) → `order_created` → `payment_completed` (drop-off per step; gateway drop-off between initiate and completed = abandoned payments).
 - **Cart abandonment**: `item_added` vs `checkout_started` vs `order_created`.
 - **Cancellation rate** (`order_cancelled` / `order_created`) and **fulfilment velocity** (created → shipped → delivered timings, from the audit log).
 - **Email delivery/open** once Resend + webhooks are wired.
