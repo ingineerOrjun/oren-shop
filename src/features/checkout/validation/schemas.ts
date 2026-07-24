@@ -15,6 +15,7 @@ const trimmed = (max: number) => z.string().trim().min(1).max(max);
 
 export const shippingAddressSchema = z.object({
   fullName: trimmed(120),
+  email: z.string().trim().min(1, "Email is required").max(160).email("Enter a valid email address"),
   phone: z
     .string()
     .trim()

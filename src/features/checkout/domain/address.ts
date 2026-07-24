@@ -10,6 +10,8 @@
 
 export interface ShippingAddress {
   fullName: string;
+  /** Contact email — where the order confirmation + status emails are sent. */
+  email: string;
   phone: string;
   province: string;
   district: string;

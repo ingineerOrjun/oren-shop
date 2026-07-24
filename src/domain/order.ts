@@ -7,35 +7,66 @@
  */
 
 export type OrderStatus =
-  | "placed"
+  | "pending"
   | "confirmed"
   | "processing"
+  | "packed"
   | "shipped"
+  | "out_for_delivery"
   | "delivered"
   | "cancelled"
   | "refunded";
 
-/** The linear fulfilment flow (excludes terminal branches). */
+/**
+ * The linear fulfilment flow (excludes the terminal branches cancelled/refunded).
+ * This is the single source of truth for the happy-path order lifecycle; the
+ * order state machine (`features/orders/domain`) derives its transitions from it.
+ */
 export const ORDER_FLOW: OrderStatus[] = [
-  "placed",
+  "pending",
   "confirmed",
   "processing",
+  "packed",
   "shipped",
+  "out_for_delivery",
   "delivered",
 ];
 
 export type StatusTone = "info" | "brand" | "success" | "warning" | "error" | "neutral";
 
-/** Presentation metadata per status (label + badge tone). */
+/** Presentation metadata per status (label + badge tone). Single source for both. */
 export const ORDER_STATUS_META: Record<OrderStatus, { label: string; tone: StatusTone }> = {
-  placed: { label: "Placed", tone: "info" },
+  pending: { label: "Pending", tone: "info" },
   confirmed: { label: "Confirmed", tone: "brand" },
   processing: { label: "Processing", tone: "brand" },
+  packed: { label: "Packed", tone: "brand" },
   shipped: { label: "Shipped", tone: "info" },
+  out_for_delivery: { label: "Out for delivery", tone: "info" },
   delivered: { label: "Delivered", tone: "success" },
   cancelled: { label: "Cancelled", tone: "error" },
   refunded: { label: "Refunded", tone: "warning" },
 };
+
+/**
+ * Prisma `OrderStatus` enum value → domain status. Plain string map (no Prisma
+ * import) so this stays a pure domain module; repositories map at the boundary.
+ */
+export const ORDER_STATUS_FROM_PRISMA: Record<string, OrderStatus> = {
+  PENDING: "pending",
+  CONFIRMED: "confirmed",
+  PROCESSING: "processing",
+  PACKED: "packed",
+  SHIPPED: "shipped",
+  OUT_FOR_DELIVERY: "out_for_delivery",
+  DELIVERED: "delivered",
+  CANCELLED: "cancelled",
+  REFUNDED: "refunded",
+};
+
+/** Domain status → Prisma `OrderStatus` enum value (upper snake). */
+export function orderStatusToPrisma(status: OrderStatus): string {
+  return status.toUpperCase();
+}
 
 export interface OrderTimelineStep {
   status: OrderStatus;

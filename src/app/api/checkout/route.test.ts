@@ -13,11 +13,11 @@ import { POST } from "./route";
 
 const CONFIRMATION: OrderConfirmation = {
   orderNumber: "ORN-2026-ABC123",
-  status: "placed",
+  status: "pending",
   placedAt: "2026-07-19T00:00:00.000Z",
   lines: [],
   totals: { itemCount: 1, subtotalPaisa: 250000, discountPaisa: 0, shippingPaisa: 10000, taxPaisa: 0, totalPaisa: 260000 },
-  shippingAddress: { fullName: "A", phone: "9812345678", province: "Bagmati", district: "Kathmandu", municipality: "Kathmandu" },
+  shippingAddress: { fullName: "A", email: "a@example.com", phone: "9812345678", province: "Bagmati", district: "Kathmandu", municipality: "Kathmandu" },
   paymentMethod: "cod",
   paymentLabel: "Cash on Delivery",
   shippingZone: "valley",
@@ -27,6 +27,7 @@ const CONFIRMATION: OrderConfirmation = {
 const VALID_BODY = {
   address: {
     fullName: "Aarav Sharma",
+    email: "aarav@example.com",
     phone: "9812345678",
     province: "Bagmati",
     district: "Kathmandu",

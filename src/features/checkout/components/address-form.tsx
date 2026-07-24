@@ -17,6 +17,7 @@ type FormState = Record<FieldName, string>;
 
 const EMPTY: FormState = {
   fullName: "",
+  email: "",
   phone: "",
   province: "",
   district: "",
@@ -48,6 +49,7 @@ export function AddressForm({
     ...(defaultValue
       ? {
           fullName: defaultValue.fullName,
+          email: defaultValue.email,
           phone: defaultValue.phone,
           province: defaultValue.province,
           district: defaultValue.district,
@@ -83,6 +85,7 @@ export function AddressForm({
     const d = parsed.data;
     onComplete({
       fullName: d.fullName,
+      email: d.email,
       phone: normalizeNepaliPhone(d.phone) ?? d.phone,
       province: d.province,
       district: d.district,
@@ -97,6 +100,17 @@ export function AddressForm({
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <Field label="Full name" error={errors.fullName} required>
         <Input value={values.fullName} onChange={(e) => set("fullName", e.target.value)} autoComplete="name" />
+      </Field>
+
+      <Field label="Email" description="Your order confirmation + updates are sent here." error={errors.email} required>
+        <Input
+          type="email"
+          inputMode="email"
+          placeholder="you@example.com"
+          value={values.email}
+          onChange={(e) => set("email", e.target.value)}
+          autoComplete="email"
+        />
       </Field>
 
       <Field label="Phone" description="Nepali mobile — couriers call before COD delivery." error={errors.phone} required>

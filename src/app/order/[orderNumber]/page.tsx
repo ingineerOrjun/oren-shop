@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import * as React from "react";
 
 import { OrderSummary } from "@/components/checkout/order-summary";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { formatShippingAddress, getConfirmationForView } from "@/features/checkout";
 import { cn } from "@/lib/utils";
@@ -86,10 +86,12 @@ export default async function OrderConfirmationPage({
               <Link href="/products" className={cn(buttonVariants({ variant: "primary", size: "lg" }))}>
                 Continue shopping
               </Link>
-              {/* Order history arrives with accounts (M3) — present but not yet active. */}
-              <Button variant="outline" size="lg" disabled title="Order history arrives with accounts">
-                View my orders
-              </Button>
+              <Link
+                href={`/account/orders/${order.orderNumber}`}
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+              >
+                Track your order
+              </Link>
             </div>
           </div>
 

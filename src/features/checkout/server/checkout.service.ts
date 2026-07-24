@@ -8,13 +8,16 @@
  */
 
 import { getSessionCart } from "@/features/cart";
+import { queueOrderEmail } from "@/features/email";
+import { canAccessOrder, grantOrderAccess } from "@/features/orders/server/access";
+import { buildOrderEmailData } from "@/features/orders/server/email-data";
 
 import { quoteShipping } from "../domain/shipping";
 import { CheckoutError } from "../lib/errors";
 import type { CheckoutRequestBody, OrderConfirmation } from "../lib/api-contract";
 import { resolvePaymentProvider } from "../payment/registry";
+
 import { checkoutRepository, type CreateOrderResult } from "./checkout.repository";
-import { canAccessOrder, grantOrderAccess } from "./session";
 
 /**
  * Place an order from the current cart. Server-authoritative: prices, shipping,
@@ -46,6 +49,30 @@ export async function placeOrder(body: CheckoutRequestBody): Promise<CreateOrder
   });
 
   await grantOrderAccess(result.confirmation.orderNumber);
+
+  // Fire the "order received" email (non-blocking — never delays checkout).
+  // Only on a fresh order; a replay already sent it (and the email is deduped anyway).
+  if (!result.replayed && result.orderId) {
+    const c = result.confirmation;
+    queueOrderEmail(
+      "ORDER_RECEIVED",
+      buildOrderEmailData({
+        orderId: result.orderId,
+        orderNumber: c.orderNumber,
+        address: c.shippingAddress,
+        lines: c.lines.map((l) => ({
+          title: l.title,
+          variantLabel: l.variantLabel,
+          quantity: l.quantity,
+          unitPricePaisa: l.unitPricePaisa,
+        })),
+        totals: c.totals,
+        etaLabel: c.etaLabel,
+        paymentLabel: c.paymentLabel,
+      }),
+    );
+  }
+
   return result;
 }
 

@@ -26,10 +26,27 @@ enum OrderStatus {
   PENDING // created, awaiting confirmation/payment
   CONFIRMED
   PROCESSING
+  PACKED
   SHIPPED
+  OUT_FOR_DELIVERY
   DELIVERED
   CANCELLED
   REFUNDED
+}
+
+// Transactional order emails. One row per (order, type) — the unique constraint
+// makes duplicate sends impossible at the DB level (M2-B3).
+enum OrderEmailType {
+  ORDER_RECEIVED
+  ORDER_CONFIRMED
+  ORDER_SHIPPED
+  ORDER_DELIVERED
+  ORDER_CANCELLED
+}
+
+enum EmailDeliveryStatus {
+  SENT
+  FAILED
 }
 
 enum PaymentMethod {
@@ -454,6 +471,7 @@ model Order {
   // Shipping address snapshot (Nepal fields)
   shipToName         String
   shipToPhone        String
+  shipToEmail        String? // for transactional order emails (M2-B3); nullable for legacy orders
   shipToProvince     String
   shipToDistrict     String
   shipToMunicipality String
@@ -471,11 +489,31 @@ model Order {
   items     OrderItem[]
   payments  Payment[]
   shipments Shipment[]
+  emails    OrderEmail[]
 
   @@index([userId])
   @@index([vendorId])
   @@index([status])
   @@index([placedAt])
+}
+
+// One row per transactional email sent for an order. `@@unique([orderId, type])`
+// guarantees no duplicate email of the same type is ever sent for an order.
+model OrderEmail {
+  id                String              @id @default(cuid())
+  orderId           String
+  type              OrderEmailType
+  status            EmailDeliveryStatus
+  provider          String // "resend", "log", ...
+  providerMessageId String? // gateway id for delivery tracking
+  recipient         String
+  error             String? // failure reason when status = FAILED
+  createdAt         DateTime            @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, type])
+  @@index([orderId])
 }
 
 model OrderItem {

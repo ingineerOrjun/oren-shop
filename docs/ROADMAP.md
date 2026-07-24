@@ -13,11 +13,11 @@
 
 | | |
 |---|---|
-| **Current milestone** | **M2 — Commerce** *(in progress)* — the purchasing flow; **revenue path is live (COD)** |
-| **Current task** | **M2-B2 (Checkout) COMPLETE** ✅ — `features/checkout` (transactional order creation, oversell guard, idempotency, COD, address/shipping/payment, `/checkout` + confirmation) |
-| **Next task** | **M2-B3 — Order confirmation emails + order lifecycle** (Resend emails, admin order status). Then wire the Khalti gateway (activates the stub) and the analytics adapter (TD-015) |
-| **Last shipped** | M2-B2 — `features/checkout` ([ADR-0010](ADR/0010-checkout-order-transaction.md)): server-authoritative order transaction, **atomic oversell guard (resolves R-006/TD-018)**, `Payment.idempotencyKey` idempotency, COD provider + Khalti stub, flat-rate shipping, httpOnly guest order access; `scripts/checkout-smoke.ts` verifies happy-path + replay + oversell-rollback; 362 tests; PRR passed; browser-verified end-to-end (COD order Rs 8,099, cart cleared, access-control 404, light/dark, mobile/desktop) |
-| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`) — Docker was down; revert `.env` to `:5544` when Docker is up. Checkout: COD is fully live; **Khalti is a stub** (fails fast, no fake orders) until the gateway is wired; tax 0 (VAT off); coupons captured but not applied at checkout (M5). Analytics still buffer-only (TD-015) |
+| **Current milestone** | **M2 — Commerce** *(in progress)* — buy → pay → track; **COD purchase + post-purchase live** |
+| **Current task** | **M2-B3 (Order Management, Emails & Customer Orders) COMPLETE** ✅ — `features/orders` (state machine, history/detail, admin) + `features/email` (Resend + templates + queue) |
+| **Next task** | **M2-B4 — Khalti gateway** (activates the payment stub + async reservation) · then **M3 — Accounts** (Better Auth → real admin RBAC, authenticated order history) |
+| **Last shipped** | M2-B3 — `features/orders` + `features/email` ([ADR-0011](ADR/0011-order-lifecycle-emails-admin.md)): order state machine (cancel-before-ship / refund-after-deliver), transactional+audited+stock-safe status changes, customer order history/detail with timeline, Resend emails (log fallback) with **no-duplicate** guarantee, admin order management (`/admin/orders`). 397 tests; PRR passed; `scripts/orders-smoke.ts` verifies lifecycle + audit + email dedup + cancel-restores-stock; browser-verified end-to-end |
+| **Note** | DB on native Postgres `:5432` (isolated `oren_shop`). Emails use the **log provider** until `RESEND_API_KEY` is set (pipeline verified). Admin is a **shared-secret** gate (`ADMIN_ACCESS_TOKEN`; dev token `oren-dev-admin`) until Better Auth RBAC (M3). Khalti still a stub; tax 0; coupons M5; analytics buffer-only (TD-015) |
 
 ---
 
@@ -45,7 +45,7 @@ Shipped batches: ✅ B1 data+seed+repositories · ✅ B2 Category/PLP · ✅ B3 
 
 ### M2 — Commerce Core *(first revenue — in progress)*
 **Goal:** customers can pay. Cart, checkout, orders, **COD + Khalti**, invoices, order emails (Resend), inventory decrement, stock reservation.
-Batches: ✅ **B1 Cart Foundation** (`features/cart`; [ADR-0009](ADR/0009-cart-foundation.md)) · ✅ **B2 Checkout** (`features/checkout` — transactional order creation, atomic oversell guard, idempotency, COD live + Khalti stub, address/shipping/payment, `/checkout` + `/order/[orderNumber]`; [ADR-0010](ADR/0010-checkout-order-transaction.md)) · ⏳ B3 Order emails (Resend) + order lifecycle/admin · then Khalti gateway wiring.
+Batches: ✅ **B1 Cart Foundation** ([ADR-0009](ADR/0009-cart-foundation.md)) · ✅ **B2 Checkout** (transactional order, oversell guard, idempotency, COD + Khalti stub; [ADR-0010](ADR/0010-checkout-order-transaction.md)) · ✅ **B3 Order Management + Emails** (`features/orders` state machine + history/detail + admin; `features/email` Resend + templates + queue; [ADR-0011](ADR/0011-order-lifecycle-emails-admin.md)) · ⏳ B4 Khalti gateway wiring.
 
 ### M3 — Accounts
 Auth (Better Auth), profile, multiple addresses, order history, wishlist, notifications.

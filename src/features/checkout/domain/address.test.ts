@@ -32,6 +32,7 @@ describe("formatShippingAddress", () => {
   it("joins present parts, omitting empties", () => {
     const address: ShippingAddress = {
       fullName: "Aarav Sharma",
+      email: "aarav@example.com",
       phone: "9812345678",
       province: "Bagmati",
       district: "Kathmandu",
@@ -45,6 +46,7 @@ describe("formatShippingAddress", () => {
   it("omits ward/street when absent", () => {
     const address: ShippingAddress = {
       fullName: "X",
+      email: "x@example.com",
       phone: "9812345678",
       province: "Gandaki",
       district: "Kaski",

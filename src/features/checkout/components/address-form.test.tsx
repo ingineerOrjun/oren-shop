@@ -8,6 +8,7 @@ import { AddressForm } from "./address-form";
 
 const VALID: ShippingAddress = {
   fullName: "Aarav Sharma",
+  email: "aarav@example.com",
   phone: "+977 98-1234-5678",
   province: "Bagmati",
   district: "Kathmandu",

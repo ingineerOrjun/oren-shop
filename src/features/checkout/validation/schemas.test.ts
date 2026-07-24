@@ -4,6 +4,7 @@ import { checkoutRequestSchema, shippingAddressSchema } from "./schemas";
 
 const validAddress = {
   fullName: "Aarav Sharma",
+  email: "aarav@example.com",
   phone: "9812345678",
   province: "Bagmati",
   district: "Kathmandu",

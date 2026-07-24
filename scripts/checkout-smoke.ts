@@ -17,6 +17,7 @@ import { db } from "../src/server/db";
 
 const ADDRESS: ShippingAddress = {
   fullName: "Smoke Tester",
+  email: "smoke@example.test",
   phone: "9812345678",
   province: "Bagmati",
   district: "Kathmandu",

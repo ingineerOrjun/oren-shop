@@ -25,8 +25,15 @@ export const serverEnvSchema = z.object({
     .refine(isUrl, "DATABASE_URL must be a valid Postgres connection URL"),
   // Optional: error monitoring is off until a DSN is provided.
   SENTRY_DSN: z.string().optional(),
-  // Future (validated as they're introduced): KHALTI_* (M2), BETTER_AUTH_* (M3),
-  // R2_* / RESEND_API_KEY (later). See .env.example.
+  // Transactional email (M2-B3). Without RESEND_API_KEY the email service falls
+  // back to a log provider (records sends, no network) — the pipeline still works.
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
+  // Admin gate (M2-B3, pre-auth). A shared secret until Better Auth RBAC (M3).
+  // Unset in development falls back to a well-known dev token; unset in
+  // production locks admin (fail closed).
+  ADMIN_ACCESS_TOKEN: z.string().optional(),
+  // Future (validated as introduced): KHALTI_* (M2), BETTER_AUTH_* (M3), R2_* (later).
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

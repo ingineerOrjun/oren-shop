@@ -50,6 +50,8 @@ export interface CreateOrderResult {
   confirmation: OrderConfirmation;
   /** True when an existing order was returned for a repeated idempotency key. */
   replayed: boolean;
+  /** The new order's id — present only on a fresh create (for the received email). */
+  orderId?: string;
 }
 
 /** Whether a Prisma error is a unique-constraint violation on a field. */
@@ -76,7 +78,7 @@ function buildConfirmation(args: {
 }): OrderConfirmation {
   return {
     orderNumber: args.orderNumber,
-    status: "placed",
+    status: "pending",
     placedAt: args.placedAt.toISOString(),
     lines: args.lines,
     totals: args.totals,
@@ -113,7 +115,7 @@ export const checkoutRepository = {
     for (let attempt = 0; attempt < ORDER_NUMBER_RETRIES; attempt++) {
       const orderNumber = formatOrderNumber(year, randomOrderToken());
       try {
-        const confirmation = await db.$transaction(async (tx) => {
+        const created = await db.$transaction(async (tx) => {
           const rows = (await tx.cartItem.findMany({
             where: { cartId: input.cartId },
             orderBy: { createdAt: "asc" },
@@ -146,6 +148,7 @@ export const checkoutRepository = {
               grandTotalInPaisa: totals.totalPaisa,
               shipToName: input.address.fullName,
               shipToPhone: input.address.phone,
+              shipToEmail: input.address.email,
               shipToProvince: input.address.province,
               shipToDistrict: input.address.district,
               shipToMunicipality: input.address.municipality,
@@ -189,18 +192,21 @@ export const checkoutRepository = {
           // Convert the cart: clear its items in the same transaction.
           await tx.cartItem.deleteMany({ where: { cartId: input.cartId } });
 
-          return buildConfirmation({
-            orderNumber,
-            placedAt: order.placedAt,
-            lines,
-            totals,
-            address: input.address,
-            shipping: input.shipping,
-            paymentMethod: input.payment.methodId,
-          });
+          return {
+            orderId: order.id,
+            confirmation: buildConfirmation({
+              orderNumber,
+              placedAt: order.placedAt,
+              lines,
+              totals,
+              address: input.address,
+              shipping: input.shipping,
+              paymentMethod: input.payment.methodId,
+            }),
+          };
         });
 
-        return { confirmation, replayed: false };
+        return { confirmation: created.confirmation, replayed: false, orderId: created.orderId };
       } catch (error) {
         if (isUniqueViolation(error, "orderNumber")) continue; // regenerate + retry
         if (isUniqueViolation(error, "idempotencyKey")) {
@@ -230,6 +236,7 @@ export const checkoutRepository = {
         grandTotalInPaisa: true,
         shipToName: true,
         shipToPhone: true,
+        shipToEmail: true,
         shipToProvince: true,
         shipToDistrict: true,
         shipToMunicipality: true,
@@ -280,12 +287,13 @@ export const checkoutRepository = {
 
     return {
       orderNumber: order.orderNumber,
-      status: ORDER_STATUS_FROM_PRISMA[order.status] ?? "placed",
+      status: ORDER_STATUS_FROM_PRISMA[order.status] ?? "pending",
       placedAt: order.placedAt.toISOString(),
       lines,
       totals,
       shippingAddress: {
         fullName: order.shipToName,
+        email: order.shipToEmail ?? "",
         phone: order.shipToPhone,
         province: order.shipToProvince,
         district: order.shipToDistrict,

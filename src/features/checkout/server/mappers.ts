@@ -5,8 +5,8 @@
  */
 
 import type { CartLine } from "@/domain/cart";
-import type { OrderStatus } from "@/domain/order";
-import { PAYMENT_METHODS, type PaymentMethodId } from "@/domain/payment";
+import { ORDER_STATUS_FROM_PRISMA } from "@/domain/order";
+import { paymentLabel, paymentMethodFromPrisma } from "@/domain/payment";
 
 const FALLBACK_IMAGE = "/placeholder-product.svg";
 
@@ -140,29 +140,7 @@ export function toOrderLine(row: CheckoutCartItemRow): { line: CartLine; item: O
 }
 
 // ── Enum maps (Prisma → domain) ──────────────────────────────────────────────
-
-export const ORDER_STATUS_FROM_PRISMA: Record<string, OrderStatus> = {
-  PENDING: "placed",
-  CONFIRMED: "confirmed",
-  PROCESSING: "processing",
-  SHIPPED: "shipped",
-  DELIVERED: "delivered",
-  CANCELLED: "cancelled",
-  REFUNDED: "refunded",
-};
-
-const PAYMENT_METHOD_FROM_PRISMA: Record<string, PaymentMethodId> = {
-  COD: "cod",
-  KHALTI: "khalti",
-  ESEWA: "esewa",
-};
-
-/** Map a Prisma PaymentMethod to the domain id (defaults to COD for safety). */
-export function paymentMethodFromPrisma(method: string): PaymentMethodId {
-  return PAYMENT_METHOD_FROM_PRISMA[method] ?? "cod";
-}
-
-/** Human label for a payment method id (from the payment domain, single source). */
-export function paymentLabel(id: PaymentMethodId): string {
-  return PAYMENT_METHODS.find((m) => m.id === id)?.label ?? id;
-}
+// Order-status + payment maps live in the shared domain (`@/domain/order`,
+// `@/domain/payment`) — single source — re-exported for existing checkout consumers.
+export { ORDER_STATUS_FROM_PRISMA };
+export { paymentLabel, paymentMethodFromPrisma };

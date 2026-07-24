@@ -52,7 +52,7 @@ export function ProfileDemo() {
       </div>
       <div className="rounded-xl border p-5">
         <h3 className="mb-4 text-sm font-semibold">Order #OS-100234</h3>
-        <Timeline steps={buildOrderTimeline("shipped", { placed: "Jul 18, 10:02", confirmed: "Jul 18, 11:20", processing: "Jul 18, 15:00", shipped: "Jul 19, 09:10" })} />
+        <Timeline steps={buildOrderTimeline("shipped", { pending: "Jul 18, 10:02", confirmed: "Jul 18, 11:20", processing: "Jul 18, 15:00", shipped: "Jul 19, 09:10" })} />
       </div>
     </div>
   );

@@ -92,8 +92,9 @@ describe("toOrderLine", () => {
 
 describe("enum maps", () => {
   it("maps Prisma order status to domain", () => {
-    expect(ORDER_STATUS_FROM_PRISMA.PENDING).toBe("placed");
+    expect(ORDER_STATUS_FROM_PRISMA.PENDING).toBe("pending");
     expect(ORDER_STATUS_FROM_PRISMA.DELIVERED).toBe("delivered");
+    expect(ORDER_STATUS_FROM_PRISMA.OUT_FOR_DELIVERY).toBe("out_for_delivery");
   });
 
   it("maps payment method + labels", () => {

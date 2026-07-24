@@ -54,6 +54,13 @@ export type AnalyticsEvent =
   | { name: "payment_completed"; method: "cod" | "khalti" | "esewa" }
   | { name: "payment_failed"; method: "cod" | "khalti" | "esewa"; reason: string }
   | { name: "order_created"; order_number: string; item_count: number; grand_total_paisa: number; payment_method: string }
-  | { name: "order_failed"; reason: string };
+  | { name: "order_failed"; reason: string }
+  // Order lifecycle + email (M2-B3)
+  | { name: "order_confirmed"; order_number: string }
+  | { name: "order_shipped"; order_number: string }
+  | { name: "order_delivered"; order_number: string }
+  | { name: "order_cancelled"; order_number: string }
+  | { name: "email_sent"; order_number: string; email_type: string }
+  | { name: "email_opened"; order_number: string; email_type: string };
 
 export type AnalyticsEventName = AnalyticsEvent["name"];

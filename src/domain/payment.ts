@@ -15,6 +15,17 @@ export interface PaymentMethod {
   available: boolean;
 }
 
+/** Prisma `PaymentMethod` enum value → domain id (defaults to COD for safety). */
+export function paymentMethodFromPrisma(method: string): PaymentMethodId {
+  const map: Record<string, PaymentMethodId> = { COD: "cod", KHALTI: "khalti", ESEWA: "esewa" };
+  return map[method] ?? "cod";
+}
+
+/** Human label for a payment method id (single source: {@link PAYMENT_METHODS}). */
+export function paymentLabel(id: PaymentMethodId): string {
+  return PAYMENT_METHODS.find((m) => m.id === id)?.label ?? id;
+}
+
 /** Launch payment methods, in display order. */
 export const PAYMENT_METHODS: PaymentMethod[] = [
   {
