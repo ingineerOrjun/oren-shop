@@ -4,11 +4,14 @@
  * feature can send an order email by building {@link OrderEmailData}.
  */
 
-/** The 5 transactional order emails (matches the Prisma `OrderEmailType` enum). */
+/** The transactional order emails (matches the Prisma `OrderEmailType` enum) —
+ *  one per meaningful lifecycle milestone. */
 export type OrderEmailType =
   | "ORDER_RECEIVED"
   | "ORDER_CONFIRMED"
+  | "ORDER_PACKED"
   | "ORDER_SHIPPED"
+  | "ORDER_OUT_FOR_DELIVERY"
   | "ORDER_DELIVERED"
   | "ORDER_CANCELLED";
 

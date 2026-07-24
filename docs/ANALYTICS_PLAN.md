@@ -41,6 +41,49 @@
 ## Non-goals (M1)
 Revenue/checkout events (`checkout_started`, `payment_selected`, `order_placed`, COD-confirmation, RTO) are **M2** — defined here as the funnel's continuation so the schema is designed end-to-end now.
 
+## M2 events — cart, checkout, orders & email (shipped)
+All typed in `features/analytics/events.ts` and fired via `track()`.
+
+**Cart (M2-B1)**
+| Event | When | Key props |
+|---|---|---|
+| `cart_viewed` | Drawer opened / cart page | `source` (drawer/page), `item_count` |
+| `item_added` | Item added (server-confirmed) | `product_id`, `variant_id`, `quantity`, `source` |
+| `item_removed` | Line removed | `variant_id`, `product_id?` |
+| `quantity_changed` | Line quantity changed | `variant_id`, `quantity` |
+| `cart_cleared` | Cart emptied | `item_count` |
+| `coupon_attempted` | Coupon apply attempted (UI) | `code_length` (never the raw code) |
+
+**Checkout (M2-B2)**
+| Event | When | Key props |
+|---|---|---|
+| `checkout_started` | Cart → checkout | `item_count`, `subtotal_paisa` |
+| `address_completed` | Address step done | `province` (coarse geo, not PII) |
+| `shipping_selected` | Delivery step | `zone` (valley/outside_valley), `fee_paisa` |
+| `payment_selected` | Method chosen | `method` (cod/khalti/esewa) |
+| `payment_completed` | COD accepted | `method` |
+| `payment_failed` | Method unusable/failed | `method`, `reason` |
+| `order_created` | Order placed | `order_number`, `item_count`, `grand_total_paisa`, `payment_method` |
+| `order_failed` | Order creation failed | `reason` |
+
+**Orders & email (M2-B3)**
+| Event | When | Key props |
+|---|---|---|
+| `order_confirmed` | Admin confirms | `order_number` |
+| `order_shipped` | Admin ships | `order_number` |
+| `order_delivered` | Admin marks delivered | `order_number` |
+| `order_cancelled` | Admin/customer cancels | `order_number` |
+| `email_sent` | A transactional email queued (client proxy from admin; server-side delivery pending the analytics adapter, TD-015) | `order_number`, `email_type` |
+| `email_opened` | **Placeholder** — needs a tracking pixel + Resend webhook (TD-026) | `order_number`, `email_type` |
+
+Note: `packed` / `out_for_delivery` / `processing` transitions send their email (except processing) but don't yet emit a distinct lifecycle analytics event — the four above cover the commercially-meaningful milestones.
+
+### Derived metrics / dashboards (M2)
+- **Purchase funnel**: `checkout_started` → `address_completed` → `shipping_selected` → `payment_selected` → `order_created` (drop-off per step).
+- **Cart abandonment**: `item_added` vs `checkout_started` vs `order_created`.
+- **Cancellation rate** (`order_cancelled` / `order_created`) and **fulfilment velocity** (created → shipped → delivered timings, from the audit log).
+- **Email delivery/open** once Resend + webhooks are wired.
+
 ## Governance
 - New event → add to the typed union + this doc in the same PR. Undocumented events are not allowed (keeps the taxonomy clean).
 - Property naming: `snake_case`, ids/slugs not names, money in `_paisa`.

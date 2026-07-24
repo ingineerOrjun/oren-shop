@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { OrderEmailData } from "../types";
+import type { OrderEmailData, OrderEmailType } from "../types";
 import { renderOrderEmail } from "./render";
 
 const DATA: OrderEmailData = {
@@ -35,5 +35,26 @@ describe("renderOrderEmail", () => {
     const { html, subject } = await renderOrderEmail("ORDER_CANCELLED", DATA);
     expect(subject.toLowerCase()).toContain("cancelled");
     expect(html).not.toContain("Wireless Earbuds");
+  });
+
+  it("renders all 7 lifecycle emails with a correct, unique subject", async () => {
+    const cases: [OrderEmailType, RegExp][] = [
+      ["ORDER_RECEIVED", /received/i],
+      ["ORDER_CONFIRMED", /confirmed/i],
+      ["ORDER_PACKED", /packed/i],
+      ["ORDER_SHIPPED", /shipped/i],
+      ["ORDER_OUT_FOR_DELIVERY", /out for delivery/i],
+      ["ORDER_DELIVERED", /delivered/i],
+      ["ORDER_CANCELLED", /cancelled/i],
+    ];
+    const subjects = new Set<string>();
+    for (const [type, re] of cases) {
+      const { subject, html } = await renderOrderEmail(type, DATA);
+      expect(subject).toMatch(re);
+      expect(subject).toContain("ORN-2026-BBB222");
+      expect(html).toContain("ORN-2026-BBB222");
+      subjects.add(subject);
+    }
+    expect(subjects.size).toBe(cases.length); // every email has a distinct subject
   });
 });

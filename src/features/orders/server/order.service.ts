@@ -18,7 +18,9 @@ import { orderRepository, type AdminOrderQuery } from "./order.repository";
 /** The email to send when an order reaches a status (others send nothing). */
 const EMAIL_FOR_STATUS: Partial<Record<OrderStatus, OrderEmailType>> = {
   confirmed: "ORDER_CONFIRMED",
+  packed: "ORDER_PACKED",
   shipped: "ORDER_SHIPPED",
+  out_for_delivery: "ORDER_OUT_FOR_DELIVERY",
   delivered: "ORDER_DELIVERED",
   cancelled: "ORDER_CANCELLED",
 };

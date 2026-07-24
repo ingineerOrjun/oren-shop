@@ -53,7 +53,7 @@ Moved to `features/orders/server/access.ts` (checkout grants at creation, orders
 
 - **Provider abstraction** — `EmailProvider.send(message)`. `resend` (real, gated on `RESEND_API_KEY`) or `log` (inspectable fallback: records + a non-sensitive console line, no network). Registry picks one; callers never know which.
 - **Queue** — `EmailQueue.enqueue(job)`; the launch impl runs immediately but **non-blocking** (fire-and-forget), so **checkout never blocks**. Swap for Redis/BullMQ/Cloud Tasks later, callers unchanged.
-- **Templates** — one branded, responsive **React Email** component renders all 5 emails (received/confirmed/shipped/delivered/cancelled), varying headline/message/items; plaintext fallback generated from the same component.
+- **Templates** — one branded, responsive **React Email** component renders all **7** lifecycle emails (received, confirmed, packed, shipped, out-for-delivery, delivered, cancelled), varying headline/message/items; plaintext fallback generated from the same component. Emails fire at each milestone transition (processing sends none by design).
 - **Service** — `sendOrderEmail(type, data)`: dedup (skip if `SENT`) → render → send → record. `queueOrderEmail` is the non-blocking entry.
 - **No duplicate emails** — two guarantees: the `SENT` dedup check **and** a DB `@@unique([orderId, type])` on `OrderEmail`. Verified (`orders-smoke.ts`: second send skipped, one row).
 
